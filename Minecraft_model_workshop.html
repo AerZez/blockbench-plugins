@@ -1,0 +1,1575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}/* every checkbox is a Yes / No switch */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:4.2em;height:2em;border-radius:1em;border:2px solid #888;background:#8883;cursor:pointer;vertical-align:middle;margin-right:.5em;flex:none;position:relative}
+input[type=checkbox]::after{content:"No";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85em;font-weight:700}
+input[type=checkbox]:checked{background:#2e7d32;border-color:#2e7d32}
+input[type=checkbox]:checked::after{content:"Yes";color:#fff}
+</style>
+<title>Minecraft model workshop</title>
+<meta name="claude:search" content="A workshop page for Minecraft Bedrock. Turn a JSON model and texture into a custom block, an MTC 3.1 rail add-on, or an MTC train with several cars, sounds, sliding doors and spinning wheels.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one column; three job tabs; numbered steps inside each job */
+:root{--bg:#eef0ec;--card:#fbfcf9;--fg:#1d2320;--dim:#59635d;--line:#c9cfc8;--accent:#a23b22;--on:#fff;--ok:#2c6e49;--warn:#8a5a00;--bad:#b3261e;--font:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141816;--card:#1d2320;--fg:#e8ece7;--dim:#9ca8a0;--line:#37403a;--accent:#e0735a;--on:#1b0c08;--ok:#7bc99a;--warn:#e3b55c;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141816;--card:#1d2320;--fg:#e8ece7;--dim:#9ca8a0;--line:#37403a;--accent:#e0735a;--on:#1b0c08;--ok:#7bc99a;--warn:#e3b55c;--bad:#ff8a80;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:720px;margin:0 auto;padding-block:24px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:1.6rem;margin:0;text-wrap:balance}h2{font-size:1.05rem;margin:0}p{margin:0}
+.dim{color:var(--dim);font-size:.9rem}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:9px 16px;cursor:pointer}
+button[aria-pressed="true"],button.go{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section.job{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem;min-width:0}
+input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);min-width:0;width:100%;box-sizing:border-box}
+input[type=checkbox]{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.checks label{flex-direction:row;align-items:center;gap:8px;font-weight:400}
+ul.report{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.report li{display:grid;grid-template-columns:4.5em 1fr;gap:8px;overflow-wrap:anywhere}
+ul.report b{text-transform:uppercase;font-size:.75rem;letter-spacing:.05em;padding-top:2px}
+.ok b{color:var(--ok)}.warn b,.fixed b{color:var(--warn)}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}.msg.bad{color:var(--bad);font-weight:600}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+figure{margin:0;text-align:center;font-size:.8rem}canvas{max-width:100%}
+#tview{width:100%;height:auto;background:var(--bg);border-radius:6px}
+.slot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:8px;font-size:.85rem;overflow-wrap:anywhere}
+.scroll{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+summary{cursor:pointer;font-weight:600}
+code{font-size:.9em;overflow-wrap:anywhere}
+/* every checkbox is a Yes / No switch */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:4.2em;height:2em;border-radius:1em;border:2px solid #888;background:#8883;cursor:pointer;vertical-align:middle;margin-right:.5em;flex:none;position:relative}
+input[type=checkbox]::after{content:"No";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85em;font-weight:700}
+input[type=checkbox]:checked{background:#2e7d32;border-color:#2e7d32}
+input[type=checkbox]:checked::after{content:"Yes";color:#fff}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Minecraft model workshop</h1>
+  <p class="dim">For Minecraft Bedrock. Your files stay on your device. Nothing is uploaded anywhere.</p>
+</header>
+<p>What are you making?</p>
+<nav aria-label="What to make">
+  <button data-job="block" aria-pressed="true">Block</button>
+  <button data-job="rail" aria-pressed="false">MTC rail</button>
+  <button data-job="train" aria-pressed="false">MTC train</button>
+</nav>
+
+<section class="job" id="job-rail" hidden>
+  <div class="card">
+    <h2>Rail kit</h2>
+    <label>Rail kit .zip (pick once)<input type="file" id="kit" accept=".zip,.mcaddon"></label>
+    <label>Rail name<input id="kname" maxlength="32" value="NewRail"></label>
+    <div class="checks"><label><input type="checkbox" id="kmodelon">Swap model?</label></div>
+    <input type="file" id="kmodel" accept=".json">
+    <div class="checks"><label><input type="checkbox" id="ktexon">Swap texture?</label></div>
+    <input type="file" id="ktex" accept=".png,image/png">
+    <div class="checks"><label><input type="checkbox" id="kiconon">Own icon?</label></div>
+    <input type="file" id="kicon" accept=".png,image/png">
+    <div class="checks"><label><input type="checkbox" id="krail2" checked>Include rail2?</label></div>
+    <button class="go" id="kmake">Make from kit</button>
+    <div class="msg" id="kitMsg" role="status"></div>
+    <ul id="knotes"></ul>
+    <button class="go" id="ksave" hidden>Download</button>
+  </div>
+  <div class="card">
+    <h2>1. Files</h2>
+    <label>MTC 3.1 add-on (.mcaddon or .zip)<input type="file" id="mtc"></label>
+    <label>Rail model (.geo.json)<input type="file" id="model" accept=".json"></label>
+    <label>Texture (.png)<input type="file" id="tex" accept=".png,image/png"></label>
+    <label>Track direction<select id="dir"><option value="auto">Work it out for me</option><option value="x">Left to right (X)</option><option value="z">Front to back (Z)</option></select></label>
+    <button class="go" id="check">Check rail</button>
+  </div>
+  <div class="card" id="railReport" hidden><h2>2. Check results</h2><ul class="report" id="report"></ul></div>
+  <div class="card" id="railOpts" hidden>
+    <h2>3. Name and versions</h2>
+    <label>Rail name<input id="rname" maxlength="32" value="NewRail"></label>
+    <div class="grid checks" id="variants"></div>
+    <button class="go" id="make">Make add-on</button>
+  </div>
+  <div class="msg" id="railMsg" role="status"></div>
+  <div class="card" id="railDone" hidden><h2>4. Done</h2><div class="icons" id="icons"></div><button class="go" id="railSave">Download</button></div>
+</section>
+
+<section class="job" id="job-block">
+  <div class="card">
+    <h2>1. Name it</h2>
+    <label>Block name<input id="bname" maxlength="32" value="NewBlock"></label>
+    <h2>2. Add your files</h2>
+    <label>Model (.json)<input type="file" id="bmodel" accept=".json"></label>
+    <label>Texture (.png)<input type="file" id="btex" accept=".png,image/png"></label>
+    <button class="go" id="bmake">Make block</button>
+  </div>
+  <div class="msg" id="blockMsg" role="status"></div>
+  <div class="card" id="blockDone" hidden><h2>3. Done</h2><ul id="bnotes"></ul><p class="dim">Turn on both packs. Find a block in the Creative inventory under Construction. A big model is a spawn egg instead.</p><button class="go" id="blockSave">Download</button></div>
+</section>
+
+<section class="job" id="job-train" hidden>
+  <div class="card">
+    <h2>Models only (no add-on needed)</h2>
+    <label>Name<input id="oname" maxlength="32" value="NewTrain"></label>
+    <label>Car models (.json)<input type="file" id="omodels" accept=".json" multiple></label>
+    <label>Textures (one, or same names as models)<input type="file" id="otex" accept=".png,image/png" multiple></label>
+    <label>Seats per car (0 for none)<input type="number" id="oseats" value="0" min="0"></label>
+    <div class="checks"><label><input type="checkbox" id="odrive">Drivable? (needs a seat, not on rails)</label></div>
+    <p class="dim">Makes spawnable cars. They do not use MTC and do not follow track.</p>
+    <button class="go" id="omake">Make from models</button>
+    <div class="msg" id="ownMsg" role="status"></div>
+    <ul id="onotes"></ul>
+    <button class="go" id="osave" hidden>Download</button>
+  </div>
+  <div class="card">
+    <h2>1. Name and size</h2>
+    <label>Train name<input id="trname" maxlength="32" value="NewTrain"></label>
+    <label>Cars<input type="number" id="ncars" value="5" min="1"></label>
+    <label>MTC train add-on (for driving)<input type="file" id="base"></label>
+    <p class="dim">Pick it once: this browser remembers it. MTC itself has no train to copy from, so this is needed. Only its driving code is used, not its model or paint. Use one you are allowed to use.</p>
+    <button class="go" id="start">Start the survey</button>
+  </div>
+  <div id="survey" class="job" hidden>
+    <div id="cars" class="job"></div>
+    <div class="card">
+      <h2>Whole train</h2>
+      <label>Horns (up to 6 files, .ogg or .wav)<input type="file" id="horns" accept=".ogg,.wav" multiple></label>
+      <div id="runSlot"></div>
+      <div class="checks"><label><input type="checkbox" id="keep">Use base train sounds? (only if you may share them)</label></div>
+      <button class="go" id="trmake">Make train</button>
+    </div>
+  </div>
+  <div class="msg" id="trainMsg" role="status"></div>
+  <div class="card" id="trainDone" hidden><h2>Done</h2><ul id="tnotes"></ul><p class="dim">Turn on MTC 3.1 and both packs. Each car has its own spawn egg. Place them on track and connect them with MTC. If a car faces the wrong way, tick "Turn it around" and make it again.</p><button class="go" id="trainSave">Download</button></div>
+</section>
+</main>
+<script>"use strict";
+/* Rail converter core: runs in the browser, no libraries, no network. */
+const Core = (() => {
+class UserError extends Error {}
+const fail = m => { throw new UserError(m); };
+
+/* ---------- bytes, zip, png, json, uuid ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRCT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+async function pipe(bytes, stream, limit) {
+  const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+  const parts = []; let n = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; n += value.length; if (limit && n > limit) { reader.cancel(); fail("A file inside the zip is far too big."); } parts.push(value); }
+  const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+}
+/* Returns Map(path -> async () => bytes). Looks inside nested .mcpack files. */
+async function readZip(buf, depth = 0, prefix = "", files = new Map()) {
+  const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let e = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65558); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) fail("That file is not a .mcaddon or .zip (or it is damaged).");
+  const count = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true);
+  for (let i = 0; i < count; i++) {
+    if (p + 46 > buf.length || v.getUint32(p, true) !== 0x02014b50) fail("The zip is damaged.");
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), usize = v.getUint32(p + 24, true);
+    const nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    const name = dec.decode(buf.subarray(p + 46, p + 46 + nl)).replace(/\\/g, "/");
+    p += 46 + nl + xl + cl;
+    if (name.endsWith("/")) continue;
+    const get = async () => {
+      const s = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true);
+      const data = buf.subarray(s, s + csize);
+      if (method === 0) return data;
+      if (method !== 8) fail("The zip uses a compression type this page can't read.");
+      try { return await pipe(data, new DecompressionStream("deflate-raw"), usize + 1024); }
+      catch (err) { if (err instanceof UserError) throw err; fail("Could not unpack " + name + "."); }
+    };
+    if (/\.(mcpack|zip|mcaddon)$/i.test(name) && depth < 2) await readZip(await get(), depth + 1, prefix + name + "/", files);
+    else files.set(prefix + name, get);
+  }
+  return files;
+}
+async function writeZip(entries) {
+  const chunks = [], dir = []; let off = 0;
+  const head = (n) => { const b = new Uint8Array(n); return [b, new DataView(b.buffer)]; };
+  for (const [name, data] of entries) {
+    const nm = enc.encode(name), comp = await pipe(data, new CompressionStream("deflate-raw")), crc = crc32(data);
+    const [h, hv] = head(30);
+    hv.setUint32(0, 0x04034b50, true); hv.setUint16(4, 20, true); hv.setUint16(6, 0x800, true); hv.setUint16(8, 8, true);
+    hv.setUint16(12, 0x21, true); hv.setUint32(14, crc, true); hv.setUint32(18, comp.length, true); hv.setUint32(22, data.length, true); hv.setUint16(26, nm.length, true);
+    chunks.push(h, nm, comp);
+    const [c, cv] = head(46);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x800, true); cv.setUint16(10, 8, true);
+    cv.setUint16(14, 0x21, true); cv.setUint32(16, crc, true); cv.setUint32(20, comp.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, nm.length, true); cv.setUint32(42, off, true);
+    dir.push(c, nm); off += 30 + nm.length + comp.length;
+  }
+  const dsize = dir.reduce((a, b) => a + b.length, 0);
+  const [e, ev] = head(22);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true); ev.setUint32(12, dsize, true); ev.setUint32(16, off, true);
+  return new Blob([...chunks, ...dir, e], { type: "application/octet-stream" });
+}
+async function png(img) {
+  const { w, h, data } = img, raw = new Uint8Array(h * (w * 4 + 1));
+  for (let y = 0; y < h; y++) raw.set(data.subarray(y * w * 4, (y + 1) * w * 4), y * (w * 4 + 1) + 1);
+  const z = await pipe(raw, new CompressionStream("deflate"));
+  const chunk = (t, d) => { const b = new Uint8Array(12 + d.length), v = new DataView(b.buffer); v.setUint32(0, d.length); b.set(enc.encode(t), 4); b.set(d, 8); v.setUint32(8 + d.length, crc32(b.subarray(4, 8 + d.length))); return b; };
+  const ih = new Uint8Array(13), v = new DataView(ih.buffer); v.setUint32(0, w); v.setUint32(4, h); ih[8] = 8; ih[9] = 6;
+  const parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ih), chunk("IDAT", z), chunk("IEND", new Uint8Array(0))];
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
+function parseJSON(bytes, what) {
+  const s = dec.decode(bytes).replace(/^﻿/, "");
+  try { return JSON.parse(s); } catch (_) {}
+  const re = /("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
+  const a = s.replace(re, (m, str) => str || "").replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, (m, str) => str || "");
+  try { return JSON.parse(a); } catch (err) { fail(what + " is not valid JSON. " + err.message); }
+}
+function sha1(b) {
+  const l = b.length, n = ((l + 8) >> 6) + 1, w = new Uint32Array(n * 16);
+  for (let i = 0; i < l; i++) w[i >> 2] |= b[i] << (24 - (i % 4) * 8);
+  w[l >> 2] |= 0x80 << (24 - (l % 4) * 8); w[n * 16 - 1] = l * 8;
+  let H = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0]; const x = new Uint32Array(80), rol = (v, s) => (v << s) | (v >>> (32 - s));
+  for (let o = 0; o < w.length; o += 16) {
+    for (let i = 0; i < 80; i++) x[i] = i < 16 ? w[o + i] : rol(x[i - 3] ^ x[i - 8] ^ x[i - 14] ^ x[i - 16], 1);
+    let [a, bb, c, d, e] = H;
+    for (let i = 0; i < 80; i++) {
+      const f = i < 20 ? (bb & c) | (~bb & d) : i < 40 ? bb ^ c ^ d : i < 60 ? (bb & c) | (bb & d) | (c & d) : bb ^ c ^ d;
+      const k = i < 20 ? 0x5a827999 : i < 40 ? 0x6ed9eba1 : i < 60 ? 0x8f1bbcdc : 0xca62c1d6;
+      const t = (rol(a, 5) + f + e + k + x[i]) | 0; e = d; d = c; c = rol(bb, 30); bb = a; a = t;
+    }
+    H = [(H[0] + a) | 0, (H[1] + bb) | 0, (H[2] + c) | 0, (H[3] + d) | 0, (H[4] + e) | 0];
+  }
+  const out = new Uint8Array(20), v = new DataView(out.buffer); H.forEach((h, i) => v.setUint32(i * 4, h >>> 0)); return out;
+}
+function uuid5(name) {
+  const ns = "6ba7b8119dad11d180b400c04fd430c8".match(/../g).map(h => parseInt(h, 16));
+  const d = sha1(new Uint8Array([...ns, ...enc.encode(name)])).slice(0, 16);
+  d[6] = (d[6] & 15) | 0x50; d[8] = (d[8] & 63) | 0x80;
+  const h = [...d].map(x => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/* ---------- small vector maths ---------- */
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = a => Math.hypot(a[0], a[1], a[2]);
+const mean = P => mul(P.reduce(add, [0, 0, 0]), 1 / P.length);
+const bounds = P => { const lo = [...P[0]], hi = [...P[0]]; for (const p of P) for (let i = 0; i < 3; i++) { if (p[i] < lo[i]) lo[i] = p[i]; if (p[i] > hi[i]) hi[i] = p[i]; } return [lo, hi]; };
+const argmaxAbs = n => { let k = 0; for (let i = 1; i < 3; i++) if (Math.abs(n[i]) > Math.abs(n[k])) k = i; return k; };
+const maxAbs = n => Math.max(Math.abs(n[0]), Math.abs(n[1]), Math.abs(n[2]));
+const round3 = v => { const r = Math.round(v * 1000) / 1000; return r === 0 ? 0 : r; };
+const close = (a, b, atol = 1e-8) => a.every((x, i) => Math.abs(x - b[i]) <= atol + 1e-5 * Math.abs(b[i]));
+const roundEven = x => { const f = Math.floor(x); return x - f === .5 ? f + (f & 1 ? 1 : 0) : Math.round(x); };
+const minmax = a => [Math.min(...a), Math.max(...a)];
+/* least squares fit value = c0 + sum c[i]*col[i]; columns that carry no information get 0 */
+function fit(cols, vals) {
+  const n = vals.length, mc = cols.map(c => c.reduce((a, b) => a + b, 0) / n), mv = vals.reduce((a, b) => a + b, 0) / n;
+  const C = cols.map((c, i) => c.map(x => x - mc[i])), k = cols.length;
+  const A = C.map(ci => C.map(cj => ci.reduce((s, x, q) => s + x * cj[q], 0)));
+  const b = C.map(ci => ci.reduce((s, x, q) => s + x * (vals[q] - mv), 0));
+  const x = new Array(k).fill(0), used = [], scale = Math.max(1e-12, ...A.map((r, i) => r[i]));
+  for (let i = 0; i < k; i++) {
+    if (A[i][i] <= 1e-9 * scale) continue;
+    for (let r = i + 1; r < k; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < k; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+    used.push(i);
+  }
+  for (let q = used.length - 1; q >= 0; q--) { const i = used[q]; let s = b[i]; for (let c = i + 1; c < k; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; }
+  return [mv - x.reduce((s, c, i) => s + c * mc[i], 0), ...x];
+}
+
+/* ---------- reading the model ---------- */
+const AXES = { north: [[-1, 0, 0], [0, -1, 0]], south: [[1, 0, 0], [0, -1, 0]], east: [[0, 0, -1], [0, -1, 0]], west: [[0, 0, 1], [0, -1, 0]], up: [[1, 0, 0], [0, 0, 1]], down: [[1, 0, 0], [0, 0, -1]] };
+function rotm(axis, a) {
+  const c = Math.cos(a), s = Math.sin(a), [i, j] = [[1, 2], [2, 0], [0, 1]][axis];
+  const R = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; R[i][i] = c; R[i][j] = -s; R[j][i] = s; R[j][j] = c; return R;
+}
+const apply = (R, p) => [dot(R[0], p), dot(R[1], p), dot(R[2], p)];
+const rotateAbout = (p, deg, piv) => { let q = sub(p, piv); for (let a = 0; a < 3; a++) if (deg[a]) q = apply(rotm(a, deg[a] * Math.PI / 180), q); return add(q, piv); };
+const num3 = (a, what) => { if (!Array.isArray(a) || a.length < 3 || !a.slice(0, 3).every(Number.isFinite)) fail("The model has a broken " + what + " value."); return a.slice(0, 3); };
+
+function cubeFaces(cube, tw, th) {
+  const o = num3(cube.origin, "cube origin"), s = num3(cube.size, "cube size"), inf = cube.inflate || 0;
+  const lo = [-(o[0] + s[0]) - inf, o[1] - inf, o[2] - inf], hi = [-o[0] + inf, o[1] + s[1] + inf, o[2] + s[2] + inf];
+  let uvs = cube.uv;
+  if (Array.isArray(uvs)) {
+    const [u, v] = uvs, [w, h, d] = s.map(x => Math.floor(x + 1e-6));
+    uvs = { east: [u, v + d, d, h], north: [u + d, v + d, w, h], west: [u + d + w, v + d, d, h], south: [u + 2 * d + w, v + d, w, h], up: [u + d, v, w, d], down: [u + d + w, v + d, w, -d] };
+    if (cube.mirror) { [uvs.east, uvs.west] = [uvs.west, uvs.east]; for (const k in uvs) { const f = uvs[k]; uvs[k] = [f[0] + f[2], f[1], -f[2], f[3]]; } }
+    for (const k in uvs) { const f = uvs[k]; uvs[k] = { uv: [f[0], f[1]], uv_size: [f[2], f[3]] }; }
+  }
+  if (!uvs || typeof uvs !== "object") return [];
+  const out = [];
+  for (const name in AXES) {
+    const f = uvs[name]; if (!f || !Array.isArray(f.uv)) continue;
+    const [R, D] = AXES[name], ax = argmaxAbs(cross(R, D)), outward = cross(D, R)[ax];
+    if (R.every((r, i) => !r || hi[i] - lo[i] < 1e-6) || D.every((r, i) => !r || hi[i] - lo[i] < 1e-6)) continue;
+    const corner = (sr, sd) => { const p = [0, 0, 0]; p[ax] = outward > 0 ? hi[ax] : lo[ax]; for (let i = 0; i < 3; i++) { if (R[i]) p[i] = (R[i] > 0) === (sr > 0) ? hi[i] : lo[i]; if (D[i]) p[i] = (D[i] > 0) === (sd > 0) ? hi[i] : lo[i]; } return p; };
+    const P = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)];
+    let [u, v] = f.uv, [w, h] = f.uv_size || [1, 1];
+    if (name === "up" || name === "down") { u += w; v += h; w = -w; h = -h; }
+    const img = [[u, v], [u + w, v], [u + w, v + h], [u, v + h]], k = ((f.uv_rotation || 0) / 90) & 3, uv = [];
+    for (let i = 0; i < 4; i++) uv[(i + k) % 4] = img[i];
+    out.push({ P, uv });
+  }
+  return out;
+}
+
+/* Returns {tris:[{p:[3 points], uv:[3 pixel uvs], g:group}], polys, kind, notes} */
+function loadModel(bytes, tex) {
+  const json = parseJSON(bytes, "The model file");
+  let geo = json && json["minecraft:geometry"] && json["minecraft:geometry"][0];
+  if (!geo && json) { const k = Object.keys(json).find(k => k.startsWith("geometry.")); if (k) geo = { description: { texture_width: json[k].texturewidth, texture_height: json[k].textureheight }, bones: json[k].bones }; }
+  if (!geo || !Array.isArray(geo.bones)) fail("That JSON is not a Bedrock model. Export it as a Bedrock .geo.json.");
+  const desc = geo.description || {}, TW = desc.texture_width || tex.w, TH = desc.texture_height || tex.h;
+  const bones = new Map(geo.bones.map(b => [b.name, b]));
+  const place = (bone, p) => {                       // bone rotations, parents last
+    let b = bone, guard = 0;
+    while (b && guard++ < 40) {
+      if (b.rotation) { const r = b.rotation, v = b.pivot || [0, 0, 0]; p = rotateAbout(p, [-r[0], -r[1], r[2]], [-v[0], v[1], v[2]]); }
+      b = bones.get(b.parent);
+    }
+    return p;
+  };
+  const tris = []; let group = 0, kind = new Set();
+  for (const bone of geo.bones) {
+    const pm = bone.poly_mesh;
+    if (pm) {
+      if (!Array.isArray(pm.positions) || !Array.isArray(pm.polys) || !Array.isArray(pm.uvs)) fail("This mesh model is missing points, faces or UVs.");
+      if (pm.polys.length > 20000) fail("This mesh has " + pm.polys.length + " faces. That is too heavy for a rail (limit 20000). Simplify it first.");
+      kind.add("mesh");
+      const P = pm.positions.map(p => place(bone, num3(p, "point")));
+      const U = pm.uvs.map(u => pm.normalized_uvs ? [u[0] * TW, (1 - u[1]) * TH] : [u[0], TH - u[1]]);
+      for (const q of pm.polys) {
+        if (!Array.isArray(q)) fail("This mesh uses a face list this page can't read.");
+        const c = q.slice(0, 4).filter((a, i, l) => l.findIndex(b => b[0] === a[0]) === i);
+        for (let i = 1; i + 1 < c.length; i++) {
+          const t = [c[0], c[i], c[i + 1]];
+          if (t.some(a => !P[a[0]] || !U[a[2]])) fail("The mesh points to data that is not there. The model file is damaged.");
+          tris.push({ p: t.map(a => P[a[0]]), uv: t.map(a => U[a[2]]), g: -1 });
+        }
+      }
+    }
+    for (const cube of bone.cubes || []) {
+      kind.add("cubes"); group++;
+      const r = cube.rotation, v = cube.pivot;
+      for (const { P, uv } of cubeFaces(cube, TW, TH)) {
+        let Q = P;
+        if (r) { const c = v || add(cube.origin, mul(cube.size, .5)); Q = Q.map(p => rotateAbout(p, [-r[0], -r[1], r[2]], [-c[0], c[1], c[2]])); }
+        Q = Q.map(p => place(bone, p));
+        tris.push({ p: [Q[0], Q[3], Q[2]], uv: [uv[0], uv[3], uv[2]], g: group });
+        tris.push({ p: [Q[0], Q[2], Q[1]], uv: [uv[0], uv[2], uv[1]], g: group });
+      }
+    }
+  }
+  if (!tris.length) fail("The model has no shapes in it.");
+  if (tris.length > 40000) fail("This model is too heavy for a rail (" + tris.length + " triangles, limit 40000).");
+  return { tris, TW, TH, kind: [...kind].join(" + ") };
+}
+
+function components(tris) {
+  const key = new Map(), par = [];
+  const id = (p, g) => { const k = g + "|" + p.map(round3).join(","); let i = key.get(k); if (i === undefined) { i = par.length; key.set(k, i); par.push(i); } return i; };
+  const find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  const ids = tris.map(t => t.p.map(p => id(p, t.g)));
+  for (const v of ids) for (let i = 1; i < v.length; i++) par[find(v[0])] = find(v[i]);
+  const comps = new Map();
+  tris.forEach((t, i) => { const r = find(ids[i][0]); if (!comps.has(r)) comps.set(r, []); comps.get(r).push(t); });
+  return [...comps.values()].map(tl => { const [lo, hi] = bounds(tl.flatMap(t => t.p)); return { tris: tl, lo, hi }; });
+}
+
+/* Work out which way the track runs, length, rail height and gauge. Fixes what it can. */
+function normalise(model, choice, targetTop, report) {
+  let tris = model.tris, comps = components(tris);
+  const score = a => comps.filter(c => c.hi[a] - c.lo[a] >= 10 && c.hi[2 - a] - c.lo[2 - a] <= 6 && c.hi[1] - c.lo[1] <= 8).length;
+  let dir = choice;
+  if (dir !== "x" && dir !== "z") dir = score(2) > score(0) ? "z" : "x";
+  if (dir === "z") { for (const t of tris) t.p = t.p.map(p => [p[2], p[1], -p[0]]); comps = components(tris); report.push(["fixed", "Your track ran front-to-back. Turned it 90° to match MTC."]); }
+  else report.push(["ok", "Track runs the direction MTC expects."]);
+  const [lo, hi] = bounds(tris.flatMap(t => t.p)), L = hi[0] - lo[0];
+  if (!(L > 0.5)) fail("The model has no length along the track. Try the other track direction.");
+  const mid = (lo[0] + hi[0]) / 2;
+  if (Math.abs(L - 16) > 0.1 || Math.abs(mid) > 0.05) {
+    const s = Math.abs(L - 16) > 0.1 ? 16 / L : 1;
+    for (const t of tris) t.p = t.p.map(p => [(p[0] - mid) * s, p[1], p[2]]);
+    comps = components(tris);
+    report.push(["fixed", s !== 1 ? `Length was ${+L.toFixed(2)} units. Resized to 16 (one block) so pieces join with no gaps or overlap.` : "Model was off centre along the track. Centred it."]);
+  } else report.push(["ok", "Length is exactly one block (16 units)."]);
+  // rails: long, narrow, 5 to 17 units from the centre line; the highest ones are the rail heads
+  const cand = comps.filter(c => c.hi[0] - c.lo[0] >= 14 && c.hi[2] - c.lo[2] <= 6 && c.hi[1] - c.lo[1] <= 8 && Math.abs(c.lo[2] + c.hi[2]) / 2 >= 5 && Math.abs(c.lo[2] + c.hi[2]) / 2 <= 17);
+  let pair = null;
+  for (const a of cand) for (const b of cand) {
+    const za = (a.lo[2] + a.hi[2]) / 2, zb = (b.lo[2] + b.hi[2]) / 2;
+    if (za > 0 && zb < 0 && Math.abs(za + zb) < 3) { const top = Math.min(a.hi[1], b.hi[1]); if (!pair || top > pair.top + 1e-6) pair = { top, za, zb }; }
+  }
+  let top = targetTop, centre = null;
+  if (pair) {
+    top = pair.top; const off = (pair.za + pair.zb) / 2; centre = (pair.za - pair.zb) / 2;
+    if (Math.abs(off) > 0.05) { for (const t of tris) t.p = t.p.map(p => [p[0], p[1], p[2] - off]); comps = components(tris); report.push(["fixed", "Rails were off to one side. Centred them."]); }
+    const dy = targetTop - top;
+    if (Math.abs(dy) > 0.01) report.push(["fixed", `Rail top was at height ${+top.toFixed(2)}. MTC trains run at ${+targetTop.toFixed(2)}, so the model moves ${dy < 0 ? "down" : "up"} by ${+Math.abs(dy).toFixed(2)}.`]);
+    else report.push(["ok", "Rail height matches MTC."]);
+  } else report.push(["warn", "Couldn't find two matching rails, so height and gauge are left as they are. Trains may float or sink."]);
+  return { comps, top, centre, dir };
+}
+
+/* ---------- mesh -> flat faces ---------- */
+function makeFaces(comps, top, report) {
+  const classify = (lo, hi) => {
+    const sz = sub(hi, lo), z = (lo[2] + hi[2]) / 2, az = Math.abs(z);
+    if (az >= 29 && az <= 40 && sz[2] <= 6.5) return z > 0 ? "wall+" : "wall-";
+    if (sz[2] >= 70) return "floor";
+    if (lo[1] >= top - 3.1 && az >= 5 && az <= 16) return z > 0 ? "rail+" : "rail-";
+    if (lo[1] >= top - 3.1 && az > 16) return "guard";
+    if (hi[1] <= top - 6.9) return "stringer";
+    return "tie";
+  };
+  const faces = []; let skippedDiag = 0;
+  comps.forEach((comp, cid) => {
+    const { lo, hi, tris } = comp, part = comp.part = classify(lo, hi), sz = sub(hi, lo);
+    const full = sz[0] >= 15.9;
+    const push = (c, uv, n, detail) => faces.push({ part, c, uv, n, detail, comp: cid, full });
+    if (Math.max(...sz) <= 1.5) {          // rivet or bolt: one outward quad is enough
+      let out = [0, 0, 0]; const uvs = [];
+      for (const t of tris) { out = add(out, mul(cross(sub(t.p[1], t.p[0]), sub(t.p[2], t.p[0])), .5)); uvs.push(...t.uv); }
+      const k = argmaxAbs(out), s = out[k] > 0 ? 1 : -1, cen = mul(add(lo, hi), .5), half = mul(sz, .375), o = [0, 1, 2].filter(i => i !== k);
+      const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([da, db]) => { const p = [...cen]; p[k] = s > 0 ? hi[k] : lo[k]; p[o[0]] += da * half[o[0]]; p[o[1]] += db * half[o[1]]; return p; });
+      const c = [0, 1].map(q => Math.floor(uvs.reduce((a, u) => a + u[q], 0) / uvs.length) + .5), four = [c, c, c, c];
+      const n = [0, 0, 0]; n[k] = s; push(cs, four, n, true);
+      if (part.startsWith("wall") && k !== 1) {
+        const w = o[0] !== 1 ? o[0] : o[1];
+        for (const sy of [-1, 1]) {
+          const y = cen[1] + sy * half[1];
+          const q = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([dw, dk]) => { const p = [...cen]; p[1] = y; p[w] += dw * half[w]; p[k] = (s > 0 ? hi[k] : lo[k]) - s * (dk === 0 ? sz[k] : 0); return p; });
+          push(q, four, [0, sy, 0], true);
+        }
+      }
+      return;
+    }
+    const planes = new Map(), tilted = [];
+    for (const t of tris) {
+      const pts = t.p, uv = t.uv; let n = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])); const l = len(n);
+      if (l < 1e-6) continue;
+      n = mul(n, 1 / l); const k = argmaxAbs(n);
+      if (Math.abs(n[k]) > .999) {
+        const s = n[k] > 0 ? 1 : -1, lvl = Math.round(pts[0][k] * 100) / 100, key = k + "," + s + "," + lvl;
+        if (!planes.has(key)) planes.set(key, { k, s, lvl, tl: [] });
+        planes.get(key).tl.push({ pts, uv });
+      } else tilted.push({ n, pts, uv });
+    }
+    for (const { k, s, lvl, tl } of planes.values()) {
+      const [i, j] = [0, 1, 2].filter(a => a !== k);
+      const uniq = a => [...new Set(tl.flatMap(t => t.pts.map(p => round3(p[a]))))].sort((x, y) => x - y);
+      const xs = uniq(i), ys = uniq(j);
+      const edges = new Map();
+      for (const { pts } of tl) {
+        const q = pts.map(p => [round3(p[i]), round3(p[j])]);
+        for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) {
+          const ek = [q[a].join(), q[b].join()].sort().join("|"), e = edges.get(ek);
+          if (e) e.c++; else edges.set(ek, { c: 1, a: q[a], b: q[b] });
+        }
+      }
+      const diag = [...edges.values()].some(e => e.c === 1 && Math.abs(e.a[0] - e.b[0]) > 1e-3 && Math.abs(e.a[1] - e.b[1]) > 1e-3);
+      const nn = [0, 0, 0]; nn[k] = s;
+      const affine = t => { const c0 = t.pts.map(p => p[i]), c1 = t.pts.map(p => p[j]); return [fit([c0, c1], t.uv.map(u => u[0])), fit([c0, c1], t.uv.map(u => u[1]))]; };
+      if (diag) {                       // slanted outline: thin strips cut to the true width
+        const tall = xs[xs.length - 1] - xs[0] >= ys[ys.length - 1] - ys[0] ? 0 : 1, ax = [i, j], L = tall === 0 ? xs : ys, span = L[L.length - 1] - L[0];
+        for (let r = 0; r < 10; r++) {
+          const a0 = L[0] + span * r / 10, a1 = L[0] + span * (r + 1) / 10, am = (a0 + a1) / 2, hit = [];
+          for (const { pts } of tl) for (const [e0, e1] of [[0, 1], [1, 2], [2, 0]]) {
+            const p = pts[e0], q = pts[e1], u0 = p[ax[tall]], u1 = q[ax[tall]];
+            if (Math.abs(u1 - u0) > 1e-9 && Math.min(u0, u1) <= am && am <= Math.max(u0, u1)) hit.push(p[ax[1 - tall]] + (q[ax[1 - tall]] - p[ax[1 - tall]]) * (am - u0) / (u1 - u0));
+          }
+          if (!hit.length || Math.max(...hit) - Math.min(...hit) < .1) continue;
+          const mn = Math.min(...hit) - .15, mx = Math.max(...hit) + .15;
+          const C = [[a0, mn], [a1, mn], [a1, mx], [a0, mx]].map(([a, b]) => { const p = [0, 0, 0]; p[k] = lvl; p[ax[tall]] = a; p[ax[1 - tall]] = b; return p; });
+          const uvm = [0, 1].map(q => Math.floor(tl[0].uv.reduce((a, u) => a + u[q], 0) / 3) + .5);
+          push(C, [uvm, uvm, uvm, uvm], nn, false);
+        }
+        continue;
+      }
+      if ((xs.length - 1) * (ys.length - 1) * tl.length > 4e6) { skippedDiag++; continue; }
+      const cells = new Map();
+      for (let cx = 0; cx < xs.length - 1; cx++) for (let cy = 0; cy < ys.length - 1; cy++) {
+        const m = [(xs[cx] + xs[cx + 1]) / 2, (ys[cy] + ys[cy + 1]) / 2];
+        for (const t of tl) {
+          const [a, b, c] = t.pts.map(p => [p[i], p[j]]);
+          const den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+          if (Math.abs(den) < 1e-9) continue;
+          const l1 = ((b[1] - c[1]) * (m[0] - c[0]) + (c[0] - b[0]) * (m[1] - c[1])) / den;
+          const l2 = ((c[1] - a[1]) * (m[0] - c[0]) + (a[0] - c[0]) * (m[1] - c[1])) / den;
+          if (l1 >= -1e-6 && l2 >= -1e-6 && 1 - l1 - l2 >= -1e-6) { cells.set(cx + "," + cy, affine(t)); break; }
+        }
+      }
+      const used = new Set();
+      for (let cy = 0; cy < ys.length - 1; cy++) for (let cx = 0; cx < xs.length - 1; cx++) {
+        const A0 = cells.get(cx + "," + cy); if (!A0 || used.has(cx + "," + cy)) continue;
+        const ok = (x, y) => { const c = cells.get(x + "," + y); return c && !used.has(x + "," + y) && close(c[0], A0[0], .05) && close(c[1], A0[1], .05); };
+        let ex = cx; while (ok(ex + 1, cy)) ex++;
+        let ey = cy; for (;;) { let all = true; for (let x = cx; x <= ex; x++) if (!ok(x, ey + 1)) { all = false; break; } if (!all) break; ey++; }
+        for (let x = cx; x <= ex; x++) for (let y = cy; y <= ey; y++) used.add(x + "," + y);
+        const C = [[xs[cx], ys[cy]], [xs[ex + 1], ys[cy]], [xs[ex + 1], ys[ey + 1]], [xs[cx], ys[ey + 1]]].map(([a, b]) => { const p = [0, 0, 0]; p[k] = lvl; p[i] = a; p[j] = b; return p; });
+        const uvq = C.map(p => A0.map(c => c[0] + c[1] * p[i] + c[2] * p[j]));
+        push(C, uvq, nn, false);
+      }
+    }
+    const done = new Array(tilted.length).fill(false);
+    tilted.forEach((t, a) => {
+      if (done[a]) return;
+      const map = t => new Map(t.pts.map((p, q) => [p.map(round3).join(), [p, t.uv[q]]]));
+      const ka = map(t);
+      for (let b = a + 1; b < tilted.length; b++) {
+        if (done[b] || dot(t.n, tilted[b].n) < .999) continue;
+        const kb = map(tilted[b]);
+        if ([...ka.keys()].filter(k => kb.has(k)).length !== 2) continue;
+        const all = new Map([...ka, ...kb]), C = [...all.values()].map(v => v[0]), m = mean(C), d = C.map(p => len(sub(p, m)));
+        if (all.size !== 4 || Math.max(...d) - Math.min(...d) > .02) continue;
+        done[a] = done[b] = true; push(C, [...all.values()].map(v => v[1]), t.n, false); break;
+      }
+    });
+    if (done.some(d => !d)) skippedDiag += done.filter(d => !d).length;
+    const multi = tilted.filter((t, a) => done[a] && !t.n.some(v => Math.abs(v) < 1e-3)).length;
+    skippedDiag += multi;
+  });
+  if (skippedDiag) report.push(["warn", `${skippedDiag} slanted or odd-shaped triangles can't be drawn as Minecraft boxes and are left out. Look at the icons to check.`]);
+  // drop faces fully buried against an opposite face
+  const flat = faces.filter(f => !f.detail && maxAbs(f.n) >= .999).map(f => { const [lo, hi] = bounds(f.c); return { f, lo, hi, k: argmaxAbs(f.n) }; });
+  const buried = f => {
+    if (maxAbs(f.n) < .999) return false;
+    const k = argmaxAbs(f.n), [lo, hi] = bounds(f.c);
+    return flat.some(g => g.f !== f && dot(f.n, g.f.n) <= -.999 && g.k === k && Math.abs(g.lo[k] - lo[k]) < 1e-3 && [0, 1, 2].every(i => i === k || (g.lo[i] <= lo[i] + 1e-3 && g.hi[i] >= hi[i] - 1e-3)));
+  };
+  return faces.filter(f => f.detail || !buried(f));
+}
+
+const extent = c => { const [lo, hi] = bounds(c); return sub(hi, lo); };
+function variantFaces(ctx, shape, lod) {
+  const { walls, deck, narrow } = shape, out = [];
+  for (const f of ctx.faces) {
+    const p = f.part;
+    if (p.startsWith("wall") && !walls.includes(p)) continue;
+    if (!deck && (p === "floor" || p === "stringer")) continue;
+    if (lod && (f.detail || Math.max(...extent(f.c)) <= 2)) continue;
+    let c = f.c.map(q => [...q]);
+    if (narrow && p.startsWith("rail")) for (const q of c) q[2] -= ctx.narrow * (p === "rail+" ? 1 : -1);
+    if (p === "floor") for (const q of c) q[2] = Math.min(Math.max(q[2], walls.includes("wall-") ? -36 : -27), walls.includes("wall+") ? 36 : 27);
+    out.push({ ...f, c });
+  }
+  return out;
+}
+
+/* ---------- faces -> cubes ---------- */
+const NAMES = [["west", "east"], ["down", "up"], ["north", "south"]];
+const nameOf = (k, s) => NAMES[k][s > 0 ? 1 : 0];
+function faceUV(C, UV, name) {
+  const [R, D] = AXES[name], s = C.map(p => dot(p, R)), t = C.map(p => dot(p, D));
+  const cu = fit([s, t], UV.map(u => u[0])), cv = fit([s, t], UV.map(u => u[1]));
+  const at = (a, b) => [cu[0] + cu[1] * a + cu[2] * b, cv[0] + cv[1] * a + cv[2] * b];
+  const [s0, s1] = minmax(s), [t0, t1] = minmax(t);
+  const tl = at(s0, t0), tr = at(s1, t0), bl = at(s0, t1), br = at(s1, t1);
+  let rot = 0;
+  if (!(Math.abs(tr[1] - tl[1]) <= Math.abs(tr[0] - tl[0]) + 1e-6)) rot = tr[1] > tl[1] ? 90 : 270;
+  const corners = [tl, tr, br, bl], img = [0, 1, 2, 3].map(i => corners[(i + rot / 90) % 4]);
+  let [u, v] = img[0], w = img[2][0] - u, h = img[2][1] - v;
+  if (Math.abs(w) < .05) { u = Math.floor(u) + .25; w = .5; }
+  if (Math.abs(h) < .05) { v = Math.floor(v) + .25; h = .5; }
+  if (name === "up" || name === "down") { u += w; v += h; w = -w; h = -h; }
+  const d = { uv: [round3(u), round3(v)], uv_size: [round3(w), round3(h)] };
+  if (rot) d.uv_rotation = rot;
+  return d;
+}
+function toCubes(list) {
+  const cubes = [], byc = new Map();
+  for (const f of list) {
+    const C = f.c, n = f.n;
+    if (maxAbs(n) > .999) { if (!byc.has(f.comp)) byc.set(f.comp, []); byc.get(f.comp).push(f); continue; }
+    let axis = null; for (let a = 0; a < 3; a++) if (Math.abs(n[a]) < 1e-3) axis = a;
+    if (axis === null) continue;
+    const [i, j] = [[1, 2], [2, 0], [0, 1]][axis], ang = Math.atan2(n[j], n[i]), th = ang - roundEven(ang / (Math.PI / 2)) * (Math.PI / 2);
+    const cen = mean(C), R = rotm(axis, -th), C2 = C.map(p => add(apply(R, sub(p, cen)), cen)), n2 = apply(R, n), k = argmaxAbs(n2), name = nameOf(k, n2[k] > 0 ? 1 : -1);
+    const [lo, hi] = bounds(C2); lo[k] = hi[k] = (lo[k] + hi[k]) / 2;
+    const rot = [0, 0, 0]; rot[axis] = th * 180 / Math.PI;
+    cubes.push({ lo, hi, faces: { [name]: faceUV(C2, f.uv, name) }, rot, piv: cen });
+  }
+  for (const fl of byc.values()) {
+    const boxes = [];
+    const info = fl.map(f => { const k = argmaxAbs(f.n), [lo, hi] = bounds(f.c); return { f, k, s: f.n[k] > 0 ? 1 : -1, lo, hi }; });
+    const done = info.map(() => false);
+    info.forEach((A, a) => {
+      if (done[a]) return;
+      for (let b = 0; b < info.length; b++) {
+        const B = info[b];
+        if (done[b] || b === a || B.k !== A.k || B.s !== -A.s) continue;
+        const o = [0, 1, 2].filter(i => i !== A.k);
+        if (close(o.map(i => A.lo[i]), o.map(i => B.lo[i])) && close(o.map(i => A.hi[i]), o.map(i => B.hi[i])) && (B.lo[A.k] - A.lo[A.k]) * A.s < 0) {
+          const bx = { lo: A.lo.map((v, i) => Math.min(v, B.lo[i])), hi: A.hi.map((v, i) => Math.max(v, B.hi[i])), faces: {} };
+          bx.faces[nameOf(A.k, A.s)] = faceUV(A.f.c, A.f.uv, nameOf(A.k, A.s));
+          bx.faces[nameOf(B.k, B.s)] = faceUV(B.f.c, B.f.uv, nameOf(B.k, B.s));
+          boxes.push(bx); done[a] = done[b] = true; break;
+        }
+      }
+    });
+    info.forEach((A, a) => {
+      if (done[a]) return;
+      const name = nameOf(A.k, A.s), o = [0, 1, 2].filter(i => i !== A.k);
+      for (const bx of boxes) {
+        const side = A.s > 0 ? bx.hi[A.k] : bx.lo[A.k];
+        if (!bx.faces[name] && Math.abs(A.lo[A.k] - side) < 1e-3 && close(o.map(i => bx.lo[i]), o.map(i => A.lo[i])) && close(o.map(i => bx.hi[i]), o.map(i => A.hi[i]))) { bx.faces[name] = faceUV(A.f.c, A.f.uv, name); done[a] = true; break; }
+      }
+      if (!done[a]) { boxes.push({ lo: A.lo, hi: A.hi, faces: { [name]: faceUV(A.f.c, A.f.uv, name) } }); done[a] = true; }
+    });
+    cubes.push(...boxes);
+  }
+  return cubes;
+}
+const overlap = part => part.startsWith("wall") ? .95 : part === "guard" ? .6 : .3;
+function halfPiece(list, h, dy) {
+  const out = [];
+  for (const f of list) {
+    const C = f.c, s = C.map(p => p[0] + 8 - 8 * h);
+    let L = C.map((p, q) => [p[2], p[1] + dy, -s[q]]);
+    const n = [f.n[2], f.n[1], -f.n[0]], [lo, hi] = minmax(s);
+    if (hi - lo < 1e-6) {
+      if (lo < -1e-6 || lo > 8 + 1e-6) continue;
+      if (f.full) { const e = overlap(f.part); if (Math.abs(lo) < 1e-6) for (const p of L) p[2] = e; if (Math.abs(lo - 8) < 1e-6) for (const p of L) p[2] = -8 - e; }
+      out.push({ ...f, c: L, n }); continue;
+    }
+    if (hi <= 1e-6 || lo >= 8 - 1e-6) continue;
+    const a = Math.max(lo, 0), b = Math.min(hi, 8), m = mean(L), Q = L.map(p => sub(p, m));
+    let e1 = Q.reduce((x, p) => len(p) > len(x) ? p : x); e1 = mul(e1, 1 / (len(e1) || 1));
+    let e2 = Q.map(p => sub(p, mul(e1, dot(p, e1)))).reduce((x, p) => len(p) > len(x) ? p : x); e2 = len(e2) > 1e-9 ? mul(e2, 1 / len(e2)) : [0, 0, 0];
+    const cols = [Q.map(p => dot(p, e1)), Q.map(p => dot(p, e2))];
+    const cu = fit(cols, f.uv.map(u => u[0])), cv = fit(cols, f.uv.map(u => u[1]));
+    const L2 = L.map(p => [p[0], p[1], Math.min(Math.max(p[2], -b), -a)]);
+    const UV2 = L2.map(p => { const q = sub(p, m), x = dot(q, e1), y = dot(q, e2); return [cu[0] + cu[1] * x + cu[2] * y, cv[0] + cv[1] * x + cv[2] * y]; });
+    if (a <= 1e-6 && b >= 8 - 1e-6) { const e = overlap(f.part); for (const p of L2) { if (Math.abs(p[2] + 8) < 1e-4) p[2] = -8 - e; else if (Math.abs(p[2]) < 1e-4) p[2] = e; } }
+    out.push({ ...f, c: L2, uv: UV2, n });
+  }
+  return out;
+}
+const nearCubes = (ctx, shape, h, keep = () => true) => toCubes(halfPiece(variantFaces(ctx, shape), h, ctx.dy).filter(f => keep(f.part)));
+function farCubes(ctx, shape, h) {
+  const by = new Map();
+  for (const f of variantFaces(ctx, shape)) if (!f.detail) { if (!by.has(f.comp)) by.set(f.comp, []); by.get(f.comp).push(f); }
+  const cubes = [], uvmean = f => [0, 1].map(q => round3(Math.floor(f.uv.reduce((a, u) => a + u[q], 0) / f.uv.length)));
+  for (const cf of by.values()) {
+    const [lo, hi] = bounds(cf.flatMap(f => f.c));
+    if (Math.max(...sub(hi, lo)) <= 5) continue;
+    const part = cf[0].part, a = Math.max(lo[0] + 8 - 8 * h, 0), b = Math.min(hi[0] + 8 - 8 * h, 8);
+    if (b - a < .5) continue;
+    const lo2 = [lo[2], lo[1] + ctx.dy, -b], hi2 = [hi[2], hi[1] + ctx.dy, -a];
+    if (a <= 1e-6 && b >= 8 - 1e-6) { lo2[2] -= overlap(part); hi2[2] += overlap(part); }
+    if (part.startsWith("rail")) { const m = (lo2[0] + hi2[0]) / 2; lo2[0] = m - .6; hi2[0] = m + .6; }
+    const area = f => { const e = extent(f.c).sort((x, y) => x - y); return e[1] * e[2]; };
+    const big = cf.reduce((x, f) => area(f) > area(x) ? f : x);
+    const uv = { uv: uvmean(big), uv_size: [1, 1] }, faces = {};
+    for (const n of ["north", "south", "east", "west", "up", "down"]) faces[n] = { ...uv };
+    if (part.startsWith("rail")) {
+      const tops = cf.filter(f => f.n[1] > .9);
+      if (tops.length) { const hy = f => Math.max(...f.c.map(p => p[1])); const t = tops.reduce((x, f) => hy(f) > hy(x) ? f : x); faces.up = { uv: uvmean(t), uv_size: [1, 1] }; }
+    }
+    cubes.push({ lo: lo2, hi: hi2, faces });
+  }
+  return cubes;
+}
+function exportCube(c, off) {
+  const { lo, hi } = c;
+  const d = { origin: [round3(-hi[0]), round3(lo[1]), round3(lo[2])], size: [round3(hi[0] - lo[0]), round3(hi[1] - lo[1]), round3(hi[2] - lo[2])], uv: c.faces };
+  if (c.rot) { const p = c.piv; d.rotation = [round3(-c.rot[0]), round3(-c.rot[1]), round3(c.rot[2])]; d.pivot = [round3(-p[0]), round3(p[1]), round3(p[2])]; d.pivot[2] = round3(d.pivot[2] - off); }
+  d.origin[2] = round3(d.origin[2] - off);
+  return d;
+}
+function makeGeo(skeleton, ident, pieces, TW, TH) {
+  const S = JSON.parse(JSON.stringify(skeleton["minecraft:geometry"][0]));
+  Object.assign(S.description, { identifier: ident, texture_width: TW, texture_height: TH });
+  const seen = {};
+  for (const b of S.bones) {
+    delete b.cubes;
+    const m = /^(.*)_(\d+)$/.exec(b.name);
+    if (m && pieces[m[1]]) { const i = +m[2]; b.cubes = pieces[m[1]][(i - 1) % 2].map(c => exportCube(c, 8 * (i - 1))); seen[m[1]] = (seen[m[1]] || 0) + 1; }
+  }
+  for (const p in pieces) if (seen[p] !== 32) fail("This MTC version lays its rails out differently (expected 32 track segments). This page is made for MTC 3.1.");
+  return { format_version: "1.21.0", "minecraft:geometry": [S] };
+}
+
+/* ---------- MTC templates ---------- */
+const NEED = {
+  lt: ["R", "models/entity/rails_lt/rail_def4_lt.json"], ltf: ["R", "models/entity/rails_lt/rail_def4_ltf.json"],
+  lod: ["R", "models/entity/rails_lt/rail_def4_lod.json"], far: ["R", "models/entity/rails_lt/far_rail_def4_lod.json"],
+  ce: ["R", "entity/rails/rail_def4.json"], ce2: ["R", "entity/rails/rail2_def4.json"], fe: ["R", "entity/far_cantrail_rail_def4.entity.json"],
+  b1: ["B", "entities/rails/rail_def4.json"], b2: ["B", "entities/rails/rail2_def4.json"], bf: ["B", "entities/farrender/farrail_rail_def4.json"],
+};
+async function loadMTC(bytes) {
+  const files = await readZip(bytes), t = {};
+  const missing = [];
+  for (const [k, [, path]] of Object.entries(NEED)) {
+    const hit = [...files.keys()].find(n => n === path || n.endsWith("/" + path));
+    if (!hit) { missing.push(path.split("/").pop()); continue; }
+    const b = await files.get(hit)();
+    t[k] = k[0] === "b" ? dec.decode(b).replace(/^﻿/, "") : parseJSON(b, "MTC's " + path.split("/").pop());
+  }
+  if (missing.length) fail(`That doesn't look like the MTC 3.1 add-on. Missing: ${missing.slice(0, 3).join(", ")}${missing.length > 3 ? " and more" : ""}. Choose the official MTC 3.1 .mcaddon.`);
+  // stock rail height and gauge, measured from MTC's own model
+  let top = -1e9; const xs = [];
+  for (const b of t.ltf["minecraft:geometry"][0].bones) if (/^f[lr]_1$/.test(b.name)) for (const c of b.cubes || []) { top = Math.max(top, c.origin[1] + c.size[1]); xs.push(Math.abs(c.origin[0] + c.size[0] / 2)); }
+  t.top = xs.length ? top : 4.5; t.centre = 9.04;
+  return t;
+}
+
+/* ---------- textures and icons ---------- */
+function fillPoly(mask, w, h, pts) {
+  const ys = pts.map(p => p[1]);
+  for (let y = Math.max(0, Math.floor(Math.min(...ys))); y <= Math.min(h - 1, Math.ceil(Math.max(...ys))); y++) {
+    const xs = [], yc = y + .5;
+    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= yc) !== (b[1] <= yc)) xs.push(a[0] + (b[0] - a[0]) * (yc - a[1]) / (b[1] - a[1])); }
+    xs.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.max(0, Math.round(xs[i])); x < Math.min(w, Math.round(xs[i + 1])); x++) mask[y * w + x] = 1;
+  }
+}
+const COLOURS = { black: [[.50, .52, .56], 6], silver: [[2.3, 2.4, 2.55], 22], green: [[.55, 1.55, 1.15], 8] };
+function textures(ctx, tex) {
+  const { w, h, data } = tex, sx = w / ctx.TW, sy = h / ctx.TH;
+  const steel = new Uint8Array(w * h), other = new Uint8Array(w * h);
+  for (const c of ctx.comps) {
+    const p = c.part.replace(/[+-]$/, "");
+    const m = ["wall", "floor", "stringer"].includes(p) ? steel : ["tie", "rail", "guard"].includes(p) ? other : null;
+    if (m) for (const t of c.tris) fillPoly(m, w, h, t.uv.map(u => [u[0] * sx, u[1] * sy]));
+  }
+  const out = { red: tex }; let painted = 0;
+  for (let i = 0; i < w * h; i++) if (steel[i] && !other[i]) painted++;
+  for (const [name, [m, ad]] of Object.entries(COLOURS)) {
+    const d = new Uint8ClampedArray(data);
+    for (let i = 0; i < w * h; i++) if (steel[i] && !other[i]) {
+      const l = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2];
+      for (let k = 0; k < 3; k++) d[i * 4 + k] = Math.floor(Math.min(255, l * m[k] + ad));
+    }
+    out[name] = { w, h, data: d };
+  }
+  out.painted = painted;
+  return out;
+}
+function render(ctx, shape, tex, size = 252) {
+  const tris = [];
+  for (const f of variantFaces(ctx, shape)) {
+    const m = mean(f.c), e1 = sub(f.c[0], m), e2 = cross(f.n, e1);
+    const order = f.c.map((p, i) => i).sort((a, b) => Math.atan2(dot(sub(f.c[a], m), e2), dot(sub(f.c[a], m), e1)) - Math.atan2(dot(sub(f.c[b], m), e2), dot(sub(f.c[b], m), e1)));
+    for (let i = 1; i < order.length - 1; i++) { const q = [order[0], order[i], order[i + 1]]; tris.push({ p: q.map(k => f.c[k]), uv: q.map(k => f.uv[k]), n: f.n }); }
+  }
+  const S = size * 3, img = new Uint8ClampedArray(S * S * 4), z = new Float64Array(S * S).fill(-1e18);
+  if (!tris.length) return { w: size, h: size, data: new Uint8ClampedArray(size * size * 4) };
+  const cy = Math.cos(.75), sy = Math.sin(.75), cp = Math.cos(.5), sp = Math.sin(.5);
+  const R = [[cy, 0, sy], [sp * sy, cp, -sp * cy], [-cp * sy, sp, cp * cy]];
+  const Q = tris.map(t => t.p.map(p => apply(R, p)));
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const q of Q) for (const p of q) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const s = (S - 24) / Math.max(x1 - x0, y1 - y0), ox = (S - (x1 - x0) * s) / 2, oy = (S - (y1 - y0) * s) / 2;
+  const sx = tex.w / ctx.TW, ty = tex.h / ctx.TH, L = [.3, .8, .5];
+  tris.forEach((t, ti) => {
+    const q = Q[ti], [a, b, c] = q.map(p => [(p[0] - x0) * s + ox, S - ((p[1] - y0) * s + oy)]);
+    const den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+    if (Math.abs(den) < 1e-9) return;
+    const shade = .75 + .45 * Math.abs(dot(apply(R, t.n), L));
+    const bx0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), bx1 = Math.min(S - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+    const by0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))), by1 = Math.min(S - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
+      const X = x + .5, Y = y + .5;
+      const l1 = ((b[1] - c[1]) * (X - c[0]) + (c[0] - b[0]) * (Y - c[1])) / den, l2 = ((c[1] - a[1]) * (X - c[0]) + (a[0] - c[0]) * (Y - c[1])) / den, l3 = 1 - l1 - l2;
+      if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+      const d = l1 * q[0][2] + l2 * q[1][2] + l3 * q[2][2], i = y * S + x;
+      if (d <= z[i]) continue;
+      const u = Math.min(tex.w - 1, Math.max(0, Math.floor((l1 * t.uv[0][0] + l2 * t.uv[1][0] + l3 * t.uv[2][0]) * sx)));
+      const v = Math.min(tex.h - 1, Math.max(0, Math.floor((l1 * t.uv[0][1] + l2 * t.uv[1][1] + l3 * t.uv[2][1]) * ty)));
+      const j = (v * tex.w + u) * 4;
+      img[i * 4] = tex.data[j] * shade; img[i * 4 + 1] = tex.data[j + 1] * shade; img[i * 4 + 2] = tex.data[j + 2] * shade; img[i * 4 + 3] = 255; z[i] = d;
+    }
+  });
+  const out = new Uint8ClampedArray(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    let r = 0, g = 0, b = 0, al = 0;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const k = ((y * 3 + j) * S + x * 3 + i) * 4, A = img[k + 3]; r += img[k] * A; g += img[k + 1] * A; b += img[k + 2] * A; al += A; }
+    const o = (y * size + x) * 4;
+    if (al) { out[o] = r / al; out[o + 1] = g / al; out[o + 2] = b / al; out[o + 3] = al / 9; }
+  }
+  return { w: size, h: size, data: out };
+}
+
+/* ---------- the rails on offer ---------- */
+const BOTH = ["wall+", "wall-"];
+const SHAPES = {
+  full: { walls: BOTH, deck: true }, left: { walls: ["wall-"], deck: true }, right: { walls: ["wall+"], deck: true },
+  deck: { walls: [], deck: true }, plain: { walls: [], deck: false },
+  full1067: { walls: BOTH, deck: true, narrow: true }, deck1067: { walls: [], deck: true, narrow: true },
+};
+const VARIANTS = [[1, "full", "red", "Through Girder"], [2, "left", "red", "Left Girder Only"], [3, "right", "red", "Right Girder Only"],
+  [4, "deck", "red", "Deck Bridge"], [5, "plain", "red", "Timber Track"], [6, "full", "black", "Black Girder"],
+  [7, "full", "silver", "Silver Girder"], [8, "full", "green", "Green Girder"], [9, "full1067", "red", "Girder 1067mm"], [10, "deck1067", "red", "Deck 1067mm"]];
+
+/* ---------- step 1: check ---------- */
+function analyse(mtc, modelBytes, tex, dirChoice) {
+  const report = [];
+  const model = loadModel(modelBytes, tex);
+  report.push(["ok", `Model read: ${model.tris.length} triangles (${model.kind}).`]);
+  if (tex.w !== model.TW || tex.h !== model.TH) {
+    if (Math.abs(tex.w / tex.h - model.TW / model.TH) > .01) report.push(["warn", `Texture is ${tex.w}×${tex.h} but the model was made for ${model.TW}×${model.TH}. Colours will probably land in the wrong places. Check you picked the matching image.`]);
+    else report.push(["ok", `Texture is ${tex.w}×${tex.h}, the same shape as the model's ${model.TW}×${model.TH}.`]);
+  } else report.push(["ok", `Texture size matches the model (${tex.w}×${tex.h}).`]);
+  let out = 0; for (const t of model.tris) for (const u of t.uv) if (u[0] < -.5 || u[1] < -.5 || u[0] > model.TW + .5 || u[1] > model.TH + .5) out++;
+  if (out) report.push(["warn", `${out} texture points fall outside the image. Those spots may look wrong.`]);
+  let clear = true; for (let i = 3; i < tex.data.length; i += 4) if (tex.data[i] > 16) { clear = false; break; }
+  if (clear) fail("The texture image is completely see-through, so the rail would be invisible.");
+  const n = normalise(model, dirChoice, mtc.top, report);
+  const faces = makeFaces(n.comps, n.top, report);
+  if (!faces.length) fail("Nothing in this model can be turned into Minecraft boxes.");
+  const parts = new Set(n.comps.map(c => c.part));
+  const ctx = { faces, comps: n.comps, TW: model.TW, TH: model.TH, dy: Math.round((mtc.top - n.top) * 1000) / 1000, narrow: n.centre === null ? 0 : n.centre - mtc.centre, centre: n.centre, parts };
+  const walls = parts.has("wall+") || parts.has("wall-"), deckish = parts.has("floor") || parts.has("stringer");
+  if (walls) report.push(["ok", "Found bridge side walls, so left-only and right-only versions are possible."]);
+  else report.push(["warn", "No bridge side walls found. Wall versions would all look the same, so they are switched off."]);
+  if (ctx.centre !== null && Math.abs(ctx.narrow) > .3) report.push(["ok", `Your rails are wider apart than MTC's 1067 mm track. Kept as yours; 1067 mm versions are offered too.`]);
+  const narrowOK = ctx.centre !== null && Math.abs(ctx.narrow) > .3;
+  const possible = { 1: true, 2: parts.has("wall-") && parts.has("wall+"), 3: parts.has("wall-") && parts.has("wall+"), 4: walls, 5: walls || deckish, 6: walls || deckish, 7: walls || deckish, 8: walls || deckish, 9: narrowOK, 10: narrowOK && walls };
+  return { ctx, report, possible };
+}
+
+/* ---------- step 2: build ---------- */
+const jbytes = (o, compact) => enc.encode(compact ? JSON.stringify(o) : JSON.stringify(o, null, 1));
+const clone = o => JSON.parse(JSON.stringify(o));
+function cleanName(raw) {
+  const name = String(raw).replace(/§.|§/g, "").replace(/[-]/g, "").trim().slice(0, 32);
+  const slug = name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
+  if (!slug) fail("Type a name with at least one letter or number (A–Z, 0–9).");
+  return { name, slug };
+}
+async function build(mtc, ctx, tex, rawName, chosen, step = async () => {}) {
+  const { name, slug } = cleanName(rawName);
+  const vars = VARIANTS.filter(v => chosen.includes(v[0]));
+  if (!vars.length) fail("Tick at least one rail to make.");
+  const folder = name.replace(/[^A-Za-z0-9 _-]/g, "").trim() || slug;
+  const RP = folder + "_RP/", BP = folder + "_BP/", files = [], put = (p, d) => files.push([p, d]);
+  await step("Painting colour versions");
+  const tx = textures(ctx, tex);
+  for (const col of new Set(vars.map(v => v[2]))) put(`${RP}textures/entity/${slug}_${col}.png`, await png(tx[col]));
+  const shapes = [...new Set(vars.map(v => v[1]))]; let worst = 0, q = 0;
+  for (const sh of shapes) {
+    await step(`Cutting track pieces (${++q} of ${shapes.length})`);
+    const S = SHAPES[sh];
+    const lt = [0, 1].map(h => nearCubes(ctx, S, h));
+    const body = [0, 1].map(h => nearCubes(ctx, S, h, p => !p.startsWith("rail")));
+    const fl = [0, 1].map(h => nearCubes(ctx, S, h, p => p === "rail-"));
+    const fr = [0, 1].map(h => nearCubes(ctx, S, h, p => p === "rail+"));
+    const lod = [0, 1].map(h => farCubes(ctx, S, h));
+    worst = Math.max(worst, (lt[0].length + lt[1].length) * 16);
+    if (worst > 60000) fail("This model turns into too many boxes (" + worst + " per rail). It would freeze the game. Simplify the model first.");
+    const d = `${RP}models/entity/${slug}/${sh}`, id = `geometry.${slug}_${sh}`;
+    for (const [kind, skel, pieces] of [["lt", mtc.lt, { cant: lt }], ["ltf", mtc.ltf, { cant: body, fl, fr }], ["lod", mtc.lod, { cant: lod }], ["far", mtc.far, { cant: lod }]])
+      put(`${d}_${kind}.json`, jbytes(makeGeo(skel, `${id}_${kind}`, pieces, ctx.TW, ctx.TH), true));
+  }
+  await step("Writing MTC rail files");
+  const swap = (s, a, b) => { if (s.split(`"${a}"`).length !== 2) fail("MTC's behaviour files are not laid out as expected. This page is made for MTC 3.1."); return s.replace(`"${a}"`, () => `"${b}"`); };
+  const lang = [];
+  for (const [n, sh, col, label] of vars) {
+    const rn = `${slug}${n}_def4`, std = !sh.includes("1067"), texture = `textures/entity/${slug}_${col}`;
+    const c = clone(mtc.ce); let d = c["minecraft:client_entity"].description;
+    d.identifier = "mtc:rail_" + rn; d.materials.default = "entity_alphatest"; d.textures.default = texture;
+    for (const [k, s] of [["default", "lt"], ["lt", "lt"], ["lod", "lod"], ["ltf", "ltf"]]) d.geometry[k] = `geometry.${slug}_${sh}_${s}`;
+    if (std) {
+      const noGuard = l => (l || []).filter(x => !JSON.stringify(x).includes("guard"));
+      d.render_controllers = noGuard(d.render_controllers);
+      if (d.animation_controllers) d.animation_controllers = noGuard(d.animation_controllers);
+      if (d.animations) { delete d.animations.gd_l; delete d.animations.gd_r; }
+      delete d.textures.gd; for (const k of ["gdl", "gdr", "gdlr"]) delete d.geometry[k];
+    }
+    put(`${RP}entity/${rn}.entity.json`, jbytes(c));
+    const f = clone(mtc.fe); d = f["minecraft:client_entity"].description;
+    d.identifier = "proto:farrail_rail_" + rn; d.materials.default = "entity_alphatest"; d.textures.default = texture; d.geometry.default = `geometry.${slug}_${sh}_far`;
+    put(`${RP}entity/far_${rn}.entity.json`, jbytes(f));
+    const c2 = clone(mtc.ce2); c2["minecraft:client_entity"].description.identifier = "mtc:rail2_" + rn;
+    put(`${RP}entity/branch_${rn}.entity.json`, jbytes(c2));
+    put(`${BP}entities/rail_${rn}.json`, enc.encode(swap(mtc.b1, "mtc:rail_def4", "mtc:rail_" + rn)));
+    put(`${BP}entities/rail2_${rn}.json`, enc.encode(swap(mtc.b2, "mtc:rail2_def4", "mtc:rail2_" + rn)));
+    put(`${BP}entities/farrail_${rn}.json`, enc.encode(swap(mtc.bf, "proto:farrail_rail_def4", "proto:farrail_rail_" + rn)));
+    lang.push(`mtc:railname.${rn}=§l${name}${n}§r ${label}`);
+  }
+  for (const code of ["en_US", "en_GB", "ja_JP"]) put(`${RP}texts/${code}.lang`, enc.encode(lang.join("\n") + "\n"));
+  put(`${RP}texts/languages.json`, jbytes(["en_US", "en_GB", "ja_JP"]));
+  await step("Drawing icons");
+  const icons = [];
+  for (const [n, sh, col, label] of vars) {
+    const im = render(ctx, SHAPES[sh], tx[col]);
+    icons.push({ n, label: `${name}${n} ${label}`, img: im });
+    put(`${RP}textures/rail_icons/${slug}${n}_def4.png`, await png(im));
+    await step("Drawing icons");
+  }
+  const first = icons[0].img, pack = { w: 256, h: 256, data: new Uint8ClampedArray(256 * 256 * 4) };
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) pack.data.set([36, 44, 58, 255], (y * 256 + x) * 4);
+  for (let y = 0; y < 252; y++) for (let x = 0; x < 252; x++) {
+    const s = (y * 252 + x) * 4, o = ((y + 2) * 256 + x + 2) * 4, a = first.data[s + 3] / 255;
+    for (let k = 0; k < 3; k++) pack.data[o + k] = first.data[s + k] * a + pack.data[o + k] * (1 - a);
+  }
+  const packPng = await png(pack); put(RP + "pack_icon.png", packPng); put(BP + "pack_icon.png", packPng);
+  // a newer version number every time, so Minecraft takes the update
+  const now = Date.now(), ver = [1, Math.floor(now / 864e5) - 20000, Math.floor((now % 864e5) / 6e4)];
+  const id = k => uuid5(`${slug}-pack/${k}`);
+  const manifest = (type, me, mod, mev) => ({ format_version: 2, header: { name: `§l${name}1`, description: `${vars.length} rails for MTC 3.1. Needs MTC 3.1 active.`, uuid: id(me), version: ver, min_engine_version: mev }, modules: [{ type, uuid: id(mod), version: ver }] });
+  put(RP + "manifest.json", jbytes(manifest("resources", "rp", "rpm", [1, 21, 120])));
+  const bm = manifest("data", "bp", "bpm", [1, 21, 0]); bm.dependencies = [{ uuid: id("rp"), version: ver }];
+  put(BP + "manifest.json", jbytes(bm));
+  await step("Checking the finished pack");
+  selfCheck(files, RP, BP, vars.length);
+  await step("Zipping");
+  const blob = await writeZip(files);
+  return { blob, files, icons, filename: (folder.replace(/ +/g, "_") || slug) + "1.mcaddon", cubes: worst, painted: tx.painted };
+}
+function selfCheck(files, RP, BP, count) {
+  const map = new Map(files), bad = m => fail("Self-check failed, so nothing was saved: " + m);
+  if (map.size !== files.length) bad("two files have the same name.");
+  const json = p => parseJSON(map.get(p), p);
+  const geos = new Set(), bids = new Set(), cids = [];
+  for (const [p] of files) {
+    if (p.startsWith(RP + "models/")) geos.add(json(p)["minecraft:geometry"][0].description.identifier);
+    if (p.startsWith(BP + "entities/")) bids.add(json(p)["minecraft:entity"].description.identifier);
+  }
+  for (const [p] of files) if (p.startsWith(RP + "entity/") && !p.includes("/branch_")) {
+    const d = json(p)["minecraft:client_entity"].description; cids.push(d.identifier);
+    for (const [k, g] of Object.entries(d.geometry)) if (/^geometry\.(?!mtc|proto)/.test(g) && (k === "default" || k === "lt" || k === "lod" || k === "ltf") && d.identifier && g.includes("_") && !geos.has(g) && !p.includes("/branch_")) bad(`model ${g} is missing.`);
+    if (!map.has(RP + d.textures.default + ".png")) bad("a texture is missing.");
+  }
+  if (cids.length !== count * 2) bad("some rails are missing.");
+  for (const c of cids) if (!bids.has(c)) bad(`${c} has no behaviour file.`);
+}
+
+const meshCubes = (tris) => toCubes(makeFaces(components(tris), 0, []).map(f => ({ ...f, part: "tie" }))).map(c => exportCube(c, 0));
+return { UserError, parseJSON, readZip, writeZip, png, uuid5, loadMTC, analyse, build, cleanName, VARIANTS, loadModel, meshCubes };
+})();
+if (typeof module !== "undefined") module.exports = Core;
+</script>
+<script>"use strict";
+/* Block maker and MTC train maker. */
+const Extra = (() => {
+const enc = new TextEncoder(), dec = new TextDecoder();
+const fail = m => { throw new Core.UserError(m); };
+const J = o => enc.encode(JSON.stringify(o));
+const clone = o => JSON.parse(JSON.stringify(o));
+const r3 = v => Math.round(v * 1000) / 1000 || 0;
+const version = () => { const n = Date.now(); return [1, Math.floor(n / 864e5) - 20000, Math.floor((n % 864e5) / 6e4)]; };
+function manifests(key, name, ver, desc, rpMin = [1, 21, 0]) {
+  const id = k => Core.uuid5(key + "/" + k);
+  const one = (type, a, b, mev) => ({ format_version: 2, header: { name: "§l" + name, description: desc, uuid: id(a), version: ver, min_engine_version: mev }, modules: [{ type, uuid: id(b), version: ver }] });
+  const rp = one("resources", "rp", "rpm", rpMin), bp = one("data", "bp", "bpm", [1, 21, 0]);
+  bp.dependencies = [{ uuid: id("rp"), version: ver }];
+  return { rp, bp };
+}
+function geometryOf(bytes) {
+  const j = Core.parseJSON(bytes, "The model file");
+  let g = j["minecraft:geometry"] && j["minecraft:geometry"][0];
+  if (!g) { const k = Object.keys(j).find(k => k.startsWith("geometry.")); if (k) g = { description: { identifier: k, texture_width: j[k].texturewidth, texture_height: j[k].textureheight }, bones: j[k].bones }; }
+  if (!g || !Array.isArray(g.bones)) fail("That JSON is not a Bedrock model. Export it as a Bedrock .geo.json.");
+  g = clone(g);
+  if (!g.bones.some(b => b.poly_mesh || (b.cubes || []).length)) fail("The model has no shapes in it.");
+  return g;
+}
+function points(bone, g) {             // every corner a bone draws
+  const out = [];
+  for (const c of bone.cubes || []) { const i = c.inflate || 0; if (!c.origin || !c.size) continue; out.push(c.origin.map(v => v - i), c.origin.map((v, k) => v + c.size[k] + i)); }
+  if (bone.poly_mesh) for (const p of bone.poly_mesh.positions) out.push(p);
+  return out;
+}
+function boxOf(pts) {
+  if (!pts.length) return null;
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of pts) for (let i = 0; i < 3; i++) { if (p[i] < lo[i]) lo[i] = p[i]; if (p[i] > hi[i]) hi[i] = p[i]; }
+  return { lo, hi, size: hi.map((v, i) => v - lo[i]), mid: hi.map((v, i) => (v + lo[i]) / 2) };
+}
+const modelBox = g => boxOf(g.bones.flatMap(b => points(b, g))) || fail("The model has no shapes in it.");
+function shift(g, d) {
+  const mv = p => p && p.map((v, i) => r3(v + d[i]));
+  for (const b of g.bones) {
+    if (b.pivot) b.pivot = mv(b.pivot); else b.pivot = mv([0, 0, 0]);
+    for (const c of b.cubes || []) { if (c.origin) c.origin = mv(c.origin); if (c.pivot) c.pivot = mv(c.pivot); }
+    if (b.poly_mesh) b.poly_mesh.positions = b.poly_mesh.positions.map(mv);
+    for (const k in b.locators || {}) { const l = b.locators[k]; if (Array.isArray(l)) b.locators[k] = mv(l); else if (l.offset) l.offset = mv(l.offset); }
+  }
+}
+/* Put the model the right way round and at the right height without resizing it.
+   Turns are done by one extra bone about the model's own centre. */
+function orient(g, o, floorY, centreZ, notes) {
+  let b = modelBox(g);
+  const [sx, sy, sz] = b.size, rot = [0, 0, 0];
+  let size = [sx, sy, sz], longAxis = 2, latAxis = 0;
+  if (sy > Math.max(sx, sz) * 1.3) { rot[0] = 90; size = [sx, sz, sy]; longAxis = 1; notes.push("It was standing on end. Laid it flat."); }
+  else if (sx > sz * 1.02) { rot[1] = 90; size = [sz, sy, sx]; longAxis = 0; latAxis = 2; notes.push("It was sideways. Turned it to face along the track."); }
+  if (o.turn) { rot[1] += 180; notes.push("Turned it around."); }
+  if (o.flip) { rot[2] += 180; notes.push("Flipped it the right way up."); }
+  const want = [0, floorY + size[1] / 2, centreZ], d = want.map((v, i) => v - b.mid[i]);
+  if (d.some(v => Math.abs(v) > .05)) { shift(g, d); notes.push(`Moved it by ${d.map(v => +v.toFixed(1))} (side, up, along).`); }
+  if (rot.some(v => v)) {
+    for (const bone of g.bones) if (!bone.parent) bone.parent = "mtc_fit";
+    g.bones.unshift({ name: "mtc_fit", pivot: want.map(r3), rotation: rot });
+  }
+  return { length: size[2], height: size[1], width: size[0], longAxis, latAxis };
+}
+
+/* ---------- block maker ---------- */
+async function buildBlock({ name: raw, model, png, tex }) {
+  const { name, slug } = Core.cleanName(raw), g = geometryOf(model), notes = [];
+  const TW = g.description.texture_width || tex.w, TH = g.description.texture_height || tex.h;
+  if (Math.abs(tex.w / tex.h - TW / TH) > .01) notes.push(`The texture is ${tex.w}×${tex.h} but the model expects ${TW}×${TH}. Colours may be in the wrong places.`);
+  const mesh = g.bones.some(b => b.poly_mesh);
+  let b = modelBox(g);
+  const fits = b.size.every(v => v <= 30.001);
+  let geo;
+  if (fits) {                          // a real block: centred, sitting on the ground
+    let cubes;
+    if (mesh) cubes = Core.meshCubes(Core.loadModel(model, tex).tris);
+    const bones = mesh ? [{ name: "main", pivot: [0, 0, 0], cubes }] : g.bones;
+    geo = { description: { identifier: `geometry.${slug}`, texture_width: TW, texture_height: TH, visible_bounds_width: 3, visible_bounds_height: 3, visible_bounds_offset: [0, 1, 0] }, bones };
+    const bb = modelBox(geo), d = [-bb.mid[0], -bb.lo[1], -bb.mid[2]];
+    if (d.some(v => Math.abs(v) > .05)) { shift(geo, d); notes.push("Centred it on the block and set it on the ground."); }
+    notes.push(mesh ? `Turned the mesh into ${cubes.length} boxes, because blocks cannot use a mesh.` : "Kept your boxes as they are.");
+    if (mesh && cubes.length > 2000) notes.push("That is a lot of boxes for a block. Many of them in one place may lag.");
+  } else {                             // too big for a block: a placeable model instead
+    geo = g;
+    const d = [-b.mid[0], -b.lo[1], -b.mid[2]]; shift(geo, d);
+    geo.description = { ...geo.description, identifier: `geometry.${slug}`, texture_width: TW, texture_height: TH, visible_bounds_width: Math.ceil(Math.max(b.size[0], b.size[2]) / 16) + 2, visible_bounds_height: Math.ceil(b.size[1] / 16) + 2, visible_bounds_offset: [0, b.size[1] / 32, 0] };
+    notes.push(`It is ${b.size.map(v => +(v / 16).toFixed(1)).join(" × ")} blocks. Minecraft blocks stop at 1.875, so it is made as a placeable object with a spawn egg. Its size is not changed.`);
+  }
+  const RP = slug + "_RP/", BP = slug + "_BP/", ver = version(), id = `custom:${slug}`;
+  const m = manifests(slug + "-block", name, ver, fits ? "Custom block" : "Placeable model");
+  const files = [[RP + "manifest.json", J(m.rp)], [BP + "manifest.json", J(m.bp)], [`${RP}models/${fits ? "blocks" : "entity"}/${slug}.geo.json`, J({ format_version: "1.21.0", "minecraft:geometry": [geo] })]];
+  if (fits) {
+    files.push([`${RP}textures/blocks/${slug}.png`, png],
+      [RP + "textures/terrain_texture.json", J({ resource_pack_name: slug, texture_name: "atlas.terrain", texture_data: { [slug]: { textures: `textures/blocks/${slug}` } } })],
+      [`${BP}blocks/${slug}.json`, J({ format_version: "1.21.40", "minecraft:block": { description: { identifier: id, menu_category: { category: "construction" } }, components: { "minecraft:geometry": `geometry.${slug}`, "minecraft:material_instances": { "*": { texture: slug, render_method: "alpha_test" } }, "minecraft:destructible_by_mining": { seconds_to_destroy: 1 }, "minecraft:light_dampening": 0 } } })],
+      [RP + "texts/en_US.lang", enc.encode(`tile.${id}.name=${name}
+`)]);
+  } else {
+    files.push([`${RP}textures/entity/${slug}.png`, png],
+      [`${RP}render_controllers/${slug}.json`, J({ format_version: "1.8.0", render_controllers: { [`controller.render.${slug}`]: { geometry: "geometry.default", materials: [{ "*": "material.default" }], textures: ["texture.default"] } } })],
+      [`${RP}entity/${slug}.json`, J({ format_version: "1.10.0", "minecraft:client_entity": { description: { identifier: id, materials: { default: "entity_alphatest" }, textures: { default: `textures/entity/${slug}` }, geometry: { default: `geometry.${slug}` }, render_controllers: [`controller.render.${slug}`], spawn_egg: { base_color: "#7a4b2a", overlay_color: "#d9c7a0" } } } })],
+      [`${BP}entities/${slug}.json`, J({ format_version: "1.21.0", "minecraft:entity": { description: { identifier: id, is_spawnable: true, is_summonable: true }, components: { "minecraft:physics": { has_gravity: false, has_collision: false }, "minecraft:collision_box": { width: .6, height: .6 }, "minecraft:pushable": { is_pushable: false, is_pushable_by_piston: false }, "minecraft:damage_sensor": { triggers: { cause: "all", deals_damage: false } } } } })],
+      [RP + "texts/en_US.lang", enc.encode(`entity.${id}.name=${name}
+item.spawn_egg.entity.${id}.name=${name}
+`)]);
+  }
+  files.push([RP + "texts/languages.json", J(["en_US"])]);
+  return { blob: await Core.writeZip(files), files, filename: slug + ".mcaddon", notes };
+}
+
+/* ---------- train maker ---------- */
+async function loadBase(bytes) {
+  const files = await Core.readZip(bytes), names = [...files.keys()];
+  const read = async p => Core.parseJSON(await files.get(p)(), p.split("/").pop());
+  const cars = [];
+  for (const p of names) if (/(^|\/)entities\/[^/]+\.json$/i.test(p)) {
+    let j; try { j = await read(p); } catch (_) { continue; }
+    const e = j["minecraft:entity"], id = e && e.description.identifier, m = id && /^mtc:(.+)_(\d+)$/.exec(id);
+    const fam = e && e.components && e.components["minecraft:type_family"];
+    if (m && fam && fam.family.includes("mtc_body")) cars.push({ base: m[1], n: +m[2], path: p, json: j });
+  }
+  if (!cars.length) fail("That is not a working MTC train add-on (no train cars inside). Choose one that already drives.");
+  const base = cars[0].base;
+  const mine = cars.filter(c => c.base === base).sort((a, b) => a.n - b.n);
+  const fn = names.find(p => p.endsWith(`functions/${base}/initTrain.mcfunction`));
+  if (!fn) fail("That train is built differently (no start-up function), so it can't be used as the base.");
+  const bpRoot = fn.slice(0, fn.indexOf("functions/"));
+  const ent = names.find(p => /(^|\/)entity\/[^/]+\.json$/.test(p) && !p.startsWith(bpRoot));
+  const rpRoot = ent ? ent.slice(0, ent.indexOf("entity/")) : fail("The base train has no resource pack inside.");
+  const ctl = {};
+  for (const p of names) if (p.startsWith(bpRoot + "animation_controllers/")) Object.assign(ctl, (await read(p)).animation_controllers);
+  // measure one middle car, to learn where MTC expects the body
+  const mid = mine[Math.min(1, mine.length - 1)];
+  let box = null;
+  for (const p of names) if (p.startsWith(rpRoot + "entity/")) {
+    let d; try { d = (await read(p))["minecraft:client_entity"].description; } catch (_) { continue; }
+    if (d.identifier !== `mtc:${base}_${mid.n}`) continue;
+    for (const q of names) if (q.startsWith(rpRoot + "models/") && !box) { let j; try { j = await read(q); } catch (_) { continue; } const g = (j["minecraft:geometry"] || []).find(g => g.description.identifier === d.geometry.default); if (g) box = modelBox(g); }
+  }
+  if (!box) fail("Could not measure the base train's body.");
+  let defs = {};
+  const sd = names.find(p => p === rpRoot + "sounds/sound_definitions.json");
+  if (sd) { const s = await read(sd); defs = s.sound_definitions || s; }
+  return { files, names, base, cars: mine, bpRoot, rpRoot, ctl, box, defs };
+}
+const doorish = n => /door|ドア/i.test(n), wheelish = n => /wheel|車輪|tyre|tire/i.test(n);
+function listBones(model) { return geometryOf(model).bones.map(b => ({ name: b.name, door: doorish(b.name), wheel: wheelish(b.name) })); }
+
+/* spec: {name, cars:[{model,png,doors:[bone],wheels:[bone],turn,flip,slide,wheelSound,cabinSound,openSound,closeSound}],
+          horns:[file], run:file|null, keepBase}
+   file = {name, bytes, where:"both"|"inside"|"outside", distance, seconds} */
+async function buildTrain(base, spec, step = async () => {}) {
+  const { name, slug } = Core.cleanName(spec.name), N = spec.cars.length;
+  if (!(N >= 1)) fail("Pick at least 1 car.");
+  let h = 0; for (const c of slug) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  let id = "mtc" + (6000 + h % 3999); if (id === base.base) id += "7";
+  const old = base.base, ren = s => s.split(old).join(id);
+  const RP = slug + "_RP/", BP = slug + "_BP/", files = new Map(), put = (p, d) => files.set(p, d), notes = [];
+  const read = async p => base.files.get(p)();
+  const floorY = base.box.lo[1], endZ = base.box.hi[2], baseLen = base.box.size[2];
+  const defs = {}, texts = [], lengths = [], controllers = {}, clientCtl = {}, anims = {};
+  const sound = (key, f, extra = {}) => {
+    const ext = (f.name.match(/\.(ogg|wav)$/i) || [])[1];
+    if (!ext) fail(`"${f.name}" must be .ogg or .wav (mp3 does not work in Bedrock).`);
+    const path = `sounds/${id}/own/${key}`;
+    put(`${RP}${path}.${ext.toLowerCase()}`, f.bytes);
+    defs[key] = { category: "neutral", max_distance: Math.min(Math.max(+f.distance || 32, 4), 256), sounds: [{ name: path, ...extra }] };
+  };
+  // selector and position: the car's origin is its front end, so sounds are placed at its middle
+  const play = (key, f, half) => {
+    const d = Math.min(Math.max(+f.distance || 32, 4), 256), inner = Math.ceil(half);
+    const r = f.where === "inside" ? `r=${inner}` : f.where === "outside" ? `rm=${inner},r=${Math.max(d, inner + 1)}` : `r=${d}`;
+    return `/execute positioned ^^^${r3(half)} run playsound ${key} @a[${r}] ~ ~ ~ ${Math.max(1, Math.round(d / 16))}`;
+  };
+  for (let i = 0; i < N; i++) {
+    await step(`Building car ${i + 1} of ${N}`);
+    const car = spec.cars[i], n = i + 1, cid = `${id}_${n}`;
+    const g = geometryOf(car.model), carNotes = [];
+    const TW = g.description.texture_width || 64, TH = g.description.texture_height || 64;
+    const boneNames = new Set(g.bones.map(b => b.name));
+    const info = orient(g, car, floorY, 0, carNotes);
+    // slide along so the car ends where MTC expects it
+    const cz = endZ - info.length / 2; shift(g, [0, 0, cz]);
+    lengths.push(info.length);
+    g.description = { ...g.description, identifier: `geometry.${cid}`, texture_width: TW, texture_height: TH, visible_bounds_width: Math.ceil(info.length / 8) + 4, visible_bounds_height: Math.ceil(info.height / 16) + 3, visible_bounds_offset: [0, 1.5, 0] };
+    const client = { identifier: `mtc:${cid}`, materials: { default: "entity_alphatest" }, textures: { default: `textures/entity/${cid}` }, geometry: { default: `geometry.${cid}` }, render_controllers: [`controller.render.${id}`], spawn_egg: { base_color: "#2b4c7e", overlay_color: "#e8e8e8" }, animations: {}, scripts: { animate: [] } };
+    const half = info.length / 32;
+    // doors
+    const doors = (car.doors || []).filter(b => boneNames.has(b));
+    if (doors.length) {
+      const amount = +car.slide || 14, axis = info.longAxis;
+      const mk = (bones, from, to) => ({ loop: "hold_on_last_frame", animation_length: 2, bones: Object.fromEntries(bones.map(b => { const v = x => { const p = [0, 0, 0]; p[axis] = x; return p; }; return [b, { position: { "0.0": v(from), "2.0": v(to) } }]; })) });
+      const side = b => { if (/left|_l|_l_|左/i.test(b)) return "left"; if (/right|_r|_r_|右/i.test(b)) return "right"; const bx = boxOf(points(g.bones.find(x => x.name === b), g)); return bx && bx.mid[info.latAxis] > 0 ? "left" : "right"; };
+      for (const s of ["left", "right"]) {
+        const bs = doors.filter(b => side(b) === s);
+        anims[`animation.${cid}.open_${s}`] = mk(bs, 0, amount); anims[`animation.${cid}.close_${s}`] = mk(bs, amount, 0);
+        client.animations[`open_${s}`] = `animation.${cid}.open_${s}`; client.animations[`close_${s}`] = `animation.${cid}.close_${s}`;
+      }
+      const end = t => ({ transitions: [{ default: "query.any_animation_finished" }], animations: t });
+      clientCtl[`controller.animation.${cid}.doors`] = { initial_state: "default", states: {
+        default: { transitions: [{ left: "query.variant == 1" }, { right: "query.variant == 2" }, { both: "query.variant == 3" }] },
+        left: { animations: ["open_left"], transitions: [{ shut_left: "query.variant >= 11" }] }, right: { animations: ["open_right"], transitions: [{ shut_right: "query.variant >= 11" }] },
+        both: { animations: ["open_left", "open_right"], transitions: [{ shut_both: "query.variant >= 11" }] },
+        shut_left: end(["close_left"]), shut_right: end(["close_right"]), shut_both: end(["close_left", "close_right"]) } };
+      client.animations.doors = `controller.animation.${cid}.doors`; client.scripts.animate.push("doors");
+      carNotes.push(`${doors.length} door part(s) slide.`);
+    }
+    // wheels: spin about the side-to-side axis, each around its own middle
+    const wheels = (car.wheels || []).filter(b => boneNames.has(b));
+    if (wheels.length) {
+      const rot = ["0", "0", "0"]; rot[info.latAxis] = "query.modified_distance_moved * 90";
+      for (const b of wheels) { const bone = g.bones.find(x => x.name === b), bx = boxOf(points(bone, g)); if (bx) bone.pivot = bx.mid.map(r3); }
+      anims[`animation.${cid}.wheels`] = { loop: true, bones: Object.fromEntries(wheels.map(b => [b, { rotation: rot }])) };
+      client.animations.wheels = `animation.${cid}.wheels`; client.scripts.animate.push("wheels");
+      carNotes.push(`${wheels.length} wheel part(s) spin while moving.`);
+    }
+    put(`${RP}models/entity/${cid}.geo.json`, J({ format_version: "1.12.0", "minecraft:geometry": [g] }));
+    put(`${RP}textures/entity/${cid}.png`, car.png);
+    put(`${RP}entity/${cid}.json`, J({ format_version: "1.10.0", "minecraft:client_entity": { description: client } }));
+    // behaviour: the base car's driving code, under the new name
+    const t = base.cars[i === 0 ? 0 : i === N - 1 ? base.cars.length - 1 : base.cars.length > 2 ? 1 + (i - 1) % (base.cars.length - 2) : 0];
+    const e = JSON.parse(ren(JSON.stringify(t.json))), d = e["minecraft:entity"].description;
+    d.identifier = `mtc:${cid}`;
+    const keep = {};
+    for (const [k, v] of Object.entries(d.animations || {})) if (v.includes(id)) keep[k] = v;
+    d.animations = keep; if (d.scripts) d.scripts.animate = (d.scripts.animate || []).filter(a => keep[typeof a === "string" ? a : Object.keys(a)[0]]);
+    // seats spread to the new length
+    const scale = info.length / baseLen;
+    const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { if (k === "seats") for (const s of [].concat(v)) { if (s.position) s.position[2] = r3(s.position[2] * scale); } else walk(v); } };
+    walk(e);
+    // door and horn controller: one per car, so each car can have its own door sounds
+    const shared = Object.keys(base.ctl).find(k => k === `controller.animation.${old}_${base.cars[0].n}`);
+    if (shared) {
+      const c = JSON.parse(ren(JSON.stringify(base.ctl[shared])));
+      for (const st of Object.values(c.states)) for (const hook of ["on_entry", "on_exit"]) if (st[hook]) st[hook] = st[hook].flatMap(cmd => {
+        const m = cmd.match(new RegExp(`playsound ${id}_(open|close)\b`));
+        if (!m) return [cmd];
+        const f = m[1] === "open" ? car.openSound : car.closeSound;
+        if (f) { sound(`${cid}_${m[1]}`, f); return [play(`${cid}_${m[1]}`, f, half)]; }
+        return spec.keepBase ? [cmd] : [];
+      });
+      controllers[`controller.animation.${cid}`] = c;
+      for (const k in d.animations) if (d.animations[k] === ren(shared)) d.animations[k] = `controller.animation.${cid}`;
+    }
+    // looping sounds that belong to this car
+    for (const [kind, f, moving] of [["wheels", car.wheelSound, true], ["cabin", car.cabinSound, false]]) {
+      if (!f) continue;
+      sound(`${cid}_${kind}`, f);
+      let cmd = play(`${cid}_${kind}`, f, half);
+      if (moving) cmd = cmd.replace("/execute ", "/execute if score @s mtc_spd matches 1.. ");
+      const len = r3(Math.min(Math.max(+f.seconds || 3, .25), 600));
+      controllers[`controller.animation.${cid}.${kind}`] = { initial_state: "wait", states: { wait: { transitions: [{ play: "1" }] }, play: { on_entry: ["/function mtc/testSound", cmd], transitions: [{ wait: `query.state_time > ${len}` }] } } };
+      d.animations[kind] = `controller.animation.${cid}.${kind}`;
+      d.scripts = d.scripts || { animate: [] }; (d.scripts.animate = d.scripts.animate || []).push(kind);
+    }
+    put(`${BP}entities/${cid}.json`, J(e));
+    texts.push(`entity.mtc:${cid}.name=${name} car ${n}`, `item.spawn_egg.entity.mtc:${cid}.name=${name} car ${n}`);
+    notes.push(`Car ${n}: ${info.length / 16 >= 1 ? (info.length / 16).toFixed(1) : (info.length / 16).toFixed(2)} blocks long. ${carNotes.join(" ")}`);
+  }
+  await step("Copying the driving code");
+  for (const [k, v] of Object.entries(base.ctl)) if (/_(trace|spawn)$/.test(k) && k.includes(old)) controllers[ren(k)] = JSON.parse(ren(JSON.stringify(v)));
+  // car spacing follows the longest car
+  const spacing = r3(Math.max(...lengths) / 16), oldSpacing = baseLen / 16;
+  if (Math.max(...lengths) - Math.min(...lengths) > 8) notes.push("Your cars are different lengths. They are spaced by the longest one.");
+  for (const p of base.names) {
+    if (!p.startsWith(`${base.bpRoot}functions/${old}/`) || /\/hs\.mcfunction$/.test(p)) continue;
+    let s = ren(dec.decode(await read(p)));
+    s = s.replace(/\^\^\^(\d+(\.\d+)?)/g, (m, v) => Math.abs(v - oldSpacing) < 3.5 ? "^^^" + r3(+v + spacing - oldSpacing) : m);
+    s = s.replace(/^.*playsound [^\n]*_(loop|sound\d+|break\d+)\b.*$/gm, l => spec.keepBase ? l : "");
+    put(BP + ren(p.slice(base.bpRoot.length)), enc.encode(s));
+  }
+  // sounds MTC triggers for the whole train: horn, running, brakes
+  await step("Adding sounds");
+  if (spec.keepBase) {
+    const used = new Set();
+    for (const [k, v] of Object.entries(base.defs)) if (k.startsWith(old + "_")) { defs[ren(k)] = v; for (const s of v.sounds) used.add(typeof s === "string" ? s : s.name); }
+    for (const p of base.names) if (p.startsWith(base.rpRoot + "sounds/")) { const rel = p.slice(base.rpRoot.length); if (used.has(rel.replace(/\.(ogg|wav|fsb)$/i, ""))) put(RP + rel, await read(p)); }
+    notes.push("Where you added no sound, the base train's sound is used.");
+  }
+  (spec.horns || []).slice(0, 6).forEach((f, i) => sound(`${id}_horn${i + 1}`, f));
+  if (spec.run) {
+    sound(`${id}_run`, spec.run);
+    const src = defs[`${id}_run`];
+    let top = 120; for (const k in base.defs) { const m = k.startsWith(old + "_") && /_[anb](\d+)$/.exec(k); if (m) top = Math.max(top, +m[1]); }
+    for (const t of ["a", "n", "b"]) for (let v = 1; v <= top; v++) defs[`${id}_${t}${v}`] = { ...src, sounds: [{ name: src.sounds[0].name, pitch: r3(.7 + .8 * v / top), volume: r3(Math.min(1, .3 + v / 60)) }] };
+    delete defs[`${id}_run`];
+  }
+  put(RP + "sounds/sound_definitions.json", J({ format_version: "1.14.0", sound_definitions: defs }));
+  put(`${BP}animation_controllers/${id}.json`, J({ format_version: "1.10.0", animation_controllers: controllers }));
+  if (Object.keys(clientCtl).length) put(`${RP}animation_controllers/${id}.json`, J({ format_version: "1.10.0", animation_controllers: clientCtl }));
+  if (Object.keys(anims).length) put(`${RP}animations/${id}.json`, J({ format_version: "1.8.0", animations: anims }));
+  put(`${RP}render_controllers/${id}.json`, J({ format_version: "1.8.0", render_controllers: { [`controller.render.${id}`]: { geometry: "geometry.default", materials: [{ "*": "material.default" }], textures: ["texture.default"] } } }));
+  // names MTC shows in its menus
+  const lp = base.names.find(p => p.startsWith(base.rpRoot + "texts/") && p.endsWith(".lang"));
+  const extra = lp ? dec.decode(await read(lp)).split(/\n?\n/).filter(l => l.startsWith(`mtc:${old}.`)).map(ren) : [];
+  for (const code of ["en_US", "en_GB", "ja_JP"]) put(`${RP}texts/${code}.lang`, enc.encode([...texts, ...extra].join("\n") + "\n"));
+  put(RP + "texts/languages.json", J(["en_US", "en_GB", "ja_JP"]));
+  const ver = version(), m = manifests(slug + "-train", name, ver, `${N} car train for MTC 3.1. Needs MTC 3.1 active.`);
+  put(RP + "manifest.json", J(m.rp)); put(BP + "manifest.json", J(m.bp));
+  // self-check
+  const geos = new Set([...Array(N)].map((_, i) => `geometry.${id}_${i + 1}`));
+  for (let i = 1; i <= N; i++) for (const p of [`${RP}entity/${id}_${i}.json`, `${BP}entities/${id}_${i}.json`, `${RP}textures/entity/${id}_${i}.png`]) if (!files.has(p)) fail("Self-check failed: " + p + " is missing.");
+  for (const e of files) if (e[0].includes("/entities/")) for (const v of Object.values(Core.parseJSON(e[1], e[0])["minecraft:entity"].description.animations || {})) if (!controllers[v]) fail("Self-check failed: a car points to missing controller " + v);
+  await step("Zipping");
+  const list = [...files];
+  return { blob: await Core.writeZip(list), files: list, filename: slug + "_train.mcaddon", notes, id };
+}
+/* models only: a new add-on written from scratch, no other add-on needed. Not an MTC train. */
+async function buildOwnTrain({ name: raw, cars, seats, drive }) {
+  const { name, slug } = Core.cleanName(raw), te = new TextEncoder(), J = o => te.encode(JSON.stringify(o));
+  const BP = slug + "_B/", RP = slug + "_R/", V = [1, 0, 0], engine = [1, 21, 0];
+  const manifest = (kind, type, deps) => J({ format_version: 2, header: { name: name + " " + kind, description: name, uuid: Core.uuid5(slug + kind + "h"), version: V, min_engine_version: engine }, modules: [{ type, uuid: Core.uuid5(slug + kind + "m"), version: V }], dependencies: deps });
+  const lang = [], files = [
+    [BP + "manifest.json", manifest("BP", "data", [{ uuid: Core.uuid5(slug + "RPh"), version: V }])],
+    [RP + "manifest.json", manifest("RP", "resources", [])],
+    [RP + `render_controllers/${slug}.json`, J({ format_version: "1.8.0", render_controllers: { [`controller.render.${slug}`]: { geometry: "Geometry.default", materials: [{ "*": "Material.default" }], textures: ["Texture.default"] } } })]];
+  cars.forEach((car, i) => {
+    const n = `${slug}_${i + 1}`, id = `workshop:${n}`, g = geometryOf(car.model), box = modelBox(g);
+    const d = g.description;
+    g.description = { ...d, identifier: `geometry.${n}`, texture_width: d.texture_width || car.tex.w, texture_height: d.texture_height || car.tex.h,
+      visible_bounds_width: Math.ceil(Math.max(box.size[0], box.size[2]) / 8) + 2, visible_bounds_height: Math.ceil(box.size[1] / 8) + 2, visible_bounds_offset: [0, box.size[1] / 32, 0] };
+    const comp = { "minecraft:type_family": { family: ["workshop_train"] }, "minecraft:health": { value: 40, max: 40 },
+      "minecraft:collision_box": { width: 2, height: 2 }, "minecraft:physics": {}, "minecraft:pushable": { is_pushable: false, is_pushable_by_piston: false },
+      "minecraft:damage_sensor": { triggers: { cause: "all", deals_damage: false } } };
+    if (seats > 0) comp["minecraft:rideable"] = { seat_count: seats, family_types: ["player"], interact_text: "action.interact.ride.boat",
+      seats: Array.from({ length: seats }, (_, k) => ({ position: [k % 2 ? 0.4 : -0.4, 1, Math.round((Math.floor(k / 2) * -0.8 + (seats > 2 ? 1 : 0)) * 100) / 100] })) };
+    if (seats > 0 && drive) Object.assign(comp, { "minecraft:input_ground_controlled": {}, "minecraft:movement": { value: 0.3 }, "minecraft:movement.basic": {}, "minecraft:variable_max_auto_step": { base_value: 1.0625 } });
+    files.push([RP + `models/entity/${n}.geo.json`, J({ format_version: "1.16.0", "minecraft:geometry": [g] })],
+      [RP + `textures/entity/${n}.png`, car.png],
+      [RP + `entity/${n}.json`, J({ format_version: "1.10.0", "minecraft:client_entity": { description: { identifier: id, materials: { default: "entity_alphatest" }, textures: { default: `textures/entity/${n}` }, geometry: { default: `geometry.${n}` }, render_controllers: [`controller.render.${slug}`], spawn_egg: { base_color: "#333333", overlay_color: "#cc3333" } } } })],
+      [BP + `entities/${n}.json`, J({ format_version: "1.21.0", "minecraft:entity": { description: { identifier: id, is_spawnable: true, is_summonable: true }, components: comp } })]);
+    lang.push(`entity.${id}.name=${name} car ${i + 1}`, `item.spawn_egg.entity.${id}.name=${name} car ${i + 1}`);
+  });
+  files.push([RP + "texts/en_US.lang", te.encode(lang.join("\n") + "\n")], [RP + "texts/languages.json", J(["en_US"])]);
+  return { blob: await Core.writeZip(files), files, filename: slug + "_models_only.mcaddon", notes: [`${cars.length} car(s), ${seats} seat(s) each. These are not MTC trains and do not follow rails.`] };
+}
+/* rail kit: copies the MCA community rail kit and gives it its own ID, so two packs never clash */
+async function buildKit({ kit, name: raw, model, png, icon, rail2 }) {
+  const { name, slug } = Core.cleanName(raw), te = new TextEncoder(), td = new TextDecoder(), zip = await Core.readZip(kit), names = [...zip.keys()];
+  const hit = names.map(n => /entities\/rail_([^/]+)\.json$/.exec(n)).find(Boolean);
+  if (!hit) fail("That is not the MTC rail kit (no rail inside).");
+  const old = hit[1], id = "k" + Core.uuid5(slug + "kit").replace(/-/g, "").slice(0, 9), notes = [], files = [];
+  const mine = model ? geometryOf(model) : null;
+  if (mine) { const have = mine.bones.map(b => b.name); if (["sec1", "sec2", "sec3", "sec4"].some(n => !have.includes(n))) notes.push("Your model has no sec1 to sec4 groups, so curves may look wrong."); }
+  for (const n of names) {
+    if (n.endsWith("/") || (!rail2 && n.includes("rail2_"))) continue;
+    let data = await zip.get(n)();
+    const out = n.split(old).join(id);
+    if (/\.(json|lang)$/.test(n)) {
+      let text = td.decode(data).split(old).join(id);
+      if (n.endsWith(".lang")) text = text.replace(new RegExp("(mtc:railname\\." + id + "=)[^\\t\\r\\n]*"), (m, k) => k + name);
+      if (n.endsWith("manifest.json")) {
+        const uuids = new Set(text.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g));
+        for (const u of uuids) text = text.split(u).join(Core.uuid5(slug + u));
+        const m = Core.parseJSON(te.encode(text), "manifest.json"); m.header.name = name + (/_B\//.test(n) ? " BP" : " RP"); text = JSON.stringify(m);
+      }
+      if (mine && /models\/entity\//.test(n)) { const j = Core.parseJSON(te.encode(text), "kit model"), g = (j["minecraft:geometry"] || [])[0];
+        if (g) { g.bones = mine.bones; g.description.texture_width = mine.description.texture_width || g.description.texture_width; g.description.texture_height = mine.description.texture_height || g.description.texture_height; text = JSON.stringify(j); }
+        else notes.push("The kit model is in an older format, so your model was not swapped in."); }
+      data = te.encode(text);
+    } else if (png && n.includes("textures/entity/")) data = png;
+    else if (icon && (n.includes("rail_icons/") || n.endsWith("pack_icon.png"))) data = icon;
+    files.push([out, data]);
+  }
+  notes.push("This kit is listed for MTC2, so test it in your world.");
+  return { blob: await Core.writeZip(files), files, filename: slug + "_rail.mcaddon", notes };
+}
+return { buildBlock, loadBase, buildTrain, listBones, buildOwnTrain, buildKit };
+})();
+</script>
+<script>
+"use strict";
+(() => {
+const MAX_BYTES = Infinity;
+const $ = id => document.getElementById(id);
+const tick = () => new Promise(r => setTimeout(r, 0));
+const say = (id, text, bad) => { const e = $(id); e.textContent = text; e.classList.toggle("bad", !!bad); };
+const explain = e => e instanceof Core.UserError ? e.message : "Something in that file surprised the page, so nothing was saved. Details: " + (e && e.message || e);
+let busy = false;
+async function run(msg, fn) {           // one job at a time; every error ends up as a sentence
+  if (busy) return; busy = true;
+  document.querySelectorAll("button.go").forEach(b => b.disabled = true);
+  say(msg, "Working…"); await tick();
+  try { await fn(); } catch (e) { say(msg, explain(e), true); }
+  busy = false; document.querySelectorAll("button.go").forEach(b => b.disabled = false);
+}
+const step = msg => async t => { say(msg, t + "…"); await tick(); };
+async function bytes(input, what, limit = MAX_BYTES) {
+  const f = input.files[0]; if (!f) throw new Core.UserError("Choose " + what + " first.");
+  if (f.size > limit) throw new Core.UserError("That file is too big for this page (limit 200 MB).");
+  return new Uint8Array(await f.arrayBuffer());
+}
+const store = { get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
+for (const id of ["rname", "bname", "trname", "ncars"]) {
+  const v = store.get(id); if (v !== null) $(id).value = v;
+  $(id).addEventListener("change", () => store.set(id, $(id).value));
+}
+
+/* auto-name: when a file is picked, fill the name box from the file name, unless the user already typed a name */
+const autoName = (fileId, nameId, defaults) => {
+  $(fileId).addEventListener("change", () => {
+    const f = $(fileId).files[0]; if (!f) return;
+    const box = $(nameId), cur = box.value.trim();
+    if (cur && !defaults.includes(cur)) return;
+    const base = f.name.replace(/\.[^.]+$/, "").trim().replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toLowerCase();
+    if (!base) return;
+    box.value = base.slice(0, 32);
+    store.set(nameId, box.value);
+  });
+};
+autoName("bmodel", "bname", ["NewBlock"]);
+autoName("model", "rname", ["NewRail"]);
+$("cars").addEventListener("change", e => {   // car 1's model file names the train
+  const first = $("cars").querySelector('input[type=file][accept=".json"]');
+  if (e.target !== first || !first.files[0]) return;
+  const box = $("trname"), cur = box.value.trim();
+  if (cur && cur !== "NewTrain") return;
+  const base = first.files[0].name.replace(/\.[^.]+$/, "").trim().replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toLowerCase();
+  if (base) { box.value = base.slice(0, 32); store.set("trname", box.value); }
+});
+/* saving: inside claude.ai the app saves a .zip; as a plain file the browser saves directly */
+let downloads = null;
+const hosted = !!(window.claude && window.claude.use);
+if (hosted) window.claude.use("downloads").then(d => downloads = d, () => {});
+async function save(msg, out) {
+  if (!out) return;
+  try {
+    if (hosted) {
+      if (!downloads) throw new Core.UserError("This view can't save files. Open the page in a browser while signed in, or use the .html file version.");
+      const name = out.filename + ".zip";
+      await downloads.save({ filename: name, data: out.blob });
+      say(msg, `Saved ${name}. Rename it so it ends in .${out.filename.split(".").pop()} (remove .zip), then open it with Minecraft.`);
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(out.blob); a.download = out.filename;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      say(msg, `Saved ${out.filename}. Open it to import into Minecraft.`);
+    }
+  } catch (e) { say(msg, e && e.code === "declined" ? "Download cancelled." : e && e.message || String(e), true); }
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  for (const j of ["block", "rail", "train"]) $("job-" + j).hidden = j !== b.dataset.job;
+});
+
+/* ---------- rail ---------- */
+let mtc = null, checked = null, railOut = null;
+for (const id of ["mtc", "model", "tex", "dir"]) $(id).addEventListener("change", () => { checked = null; railOut = null; if (id === "mtc") mtc = null; $("railReport").hidden = $("railOpts").hidden = $("railDone").hidden = true; say("railMsg", ""); });
+async function pixels(data) {
+  let bm; try { bm = await createImageBitmap(new Blob([data], { type: "image/png" }), { premultiplyAlpha: "none", colorSpaceConversion: "none" }); } catch (_) { throw new Core.UserError("The texture is not a picture this page can open. Use a PNG."); }
+  const c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height;
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(bm, 0, 0);
+  return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
+}
+$("check").onclick = () => run("railMsg", async () => {
+  const model = await bytes($("model"), "your rail model", MAX_BYTES), tex = await pixels(await bytes($("tex"), "the texture", MAX_BYTES));
+  if (!mtc) mtc = await Core.loadMTC(await bytes($("mtc"), "the MTC 3.1 add-on", MAX_BYTES));
+  await tick();
+  const r = Core.analyse(mtc, model, tex, $("dir").value);
+  checked = { ...r, tex };
+  $("report").replaceChildren(...r.report.map(([kind, text]) => { const li = document.createElement("li"); li.className = kind; const b = document.createElement("b"); b.textContent = kind; const s = document.createElement("span"); s.textContent = text; li.append(b, s); return li; }));
+  $("variants").replaceChildren(...Core.VARIANTS.map(([n, , , label]) => { const l = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox"; c.value = n; c.id = "v" + n; c.checked = r.possible[n]; c.disabled = !r.possible[n]; l.append(c, label); return l; }));
+  $("railReport").hidden = $("railOpts").hidden = false; $("railDone").hidden = true; say("railMsg", "");
+});
+$("make").onclick = () => run("railMsg", async () => {
+  if (!checked) throw new Core.UserError("Press Check rail first.");
+  const chosen = [...document.querySelectorAll("#variants input:checked")].map(c => +c.value);
+  $("railDone").hidden = true;
+  railOut = await Core.build(mtc, checked.ctx, checked.tex, $("rname").value, chosen, step("railMsg"));
+  $("icons").replaceChildren(...railOut.icons.map(i => { const f = document.createElement("figure"), c = document.createElement("canvas"), t = document.createElement("figcaption"); c.width = i.img.w; c.height = i.img.h; c.getContext("2d").putImageData(new ImageData(i.img.data, i.img.w, i.img.h), 0, 0); t.textContent = i.label; f.append(c, t); return f; }));
+  $("railDone").hidden = false; say("railMsg", `Made and checked ${railOut.icons.length} rails. Turn on both packs, with MTC 3.1, in your world.`);
+});
+$("railSave").onclick = () => save("railMsg", railOut);
+
+/* ---------- block ---------- */
+let blockOut = null;
+const listNotes = (id, notes) => $(id).replaceChildren(...notes.map(t => { const li = document.createElement("li"); li.textContent = t; return li; }));
+async function png(input, what) { const b = await bytes(input, what, MAX_BYTES); await pixels(b); return b; }
+$("bmake").onclick = () => run("blockMsg", async () => {
+  $("blockDone").hidden = true; blockOut = null;
+  const model = await bytes($("bmodel"), "your model", MAX_BYTES), image = await bytes($("btex"), "the texture", MAX_BYTES);
+  blockOut = await Extra.buildBlock({ name: $("bname").value, model, png: image, tex: await pixels(image) });
+  listNotes("bnotes", blockOut.notes); $("blockDone").hidden = false; say("blockMsg", "Ready.");
+});
+$("blockSave").onclick = () => save("blockMsg", blockOut);
+
+/* ---------- train ---------- */
+let base = null, trainOut = null, cars = [];
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const field = (text, control) => el("label", {}, text, control);
+const tickbox = (text) => { const c = el("input", { type: "checkbox" }); const row = el("div", { className: "checks" }, el("label", {}, c, text)); return [c, row]; };
+function soundSlot(title, distance) {          // yes or no; yes opens the questions
+  const [on, row] = tickbox(title + "?");
+  const file = el("input", { type: "file", accept: ".ogg,.wav" });
+  const where = el("select", {}, el("option", { value: "both" }, "Inside and outside"), el("option", { value: "inside" }, "Inside the car only"), el("option", { value: "outside" }, "Outside only"));
+  const dist = el("input", { type: "number", value: distance, min: 4, max: 256 });
+  const more = el("div", { className: "grid", hidden: true }, field("Sound file", file), field("Who hears it", where), field("How far (blocks)", dist));
+  on.onchange = () => more.hidden = !on.checked;
+  return { node: el("div", { className: "card" }, row, more), on, file, where, dist };
+}
+async function readSound(s, label) {
+  if (!s.on.checked) return null;
+  const data = await bytes(s.file, label, MAX_BYTES);
+  let seconds = 3;
+  try { const ac = new OfflineAudioContext(1, 1, 44100); seconds = (await ac.decodeAudioData(data.slice().buffer)).duration; } catch (_) {}
+  return { name: s.file.files[0].name, bytes: data, where: s.where.value, distance: +s.dist.value, seconds };
+}
+function carForm(n) {
+  const c = {};
+  const body = el("div", { className: "job" });
+  c.node = el("details", { className: "card", open: n === 1 }, el("summary", {}, "Car " + n));
+  if (n > 1) { const [same, row] = tickbox("Same as car 1?"); same.checked = true; body.hidden = true; same.onchange = () => body.hidden = same.checked; c.same = same; c.node.append(row); }
+  c.model = el("input", { type: "file", accept: ".json" }); c.tex = el("input", { type: "file", accept: ".png,image/png" });
+  const [turn, turnRow] = tickbox("Turn around?"), [flip, flipRow] = tickbox("Upside down?");
+  c.turn = turn; c.flip = flip;
+  const [anim, animRow] = tickbox("Animations?");
+  c.anim = anim;
+  c.doorList = el("div", { className: "grid checks" }); c.wheelList = el("div", { className: "grid checks" });
+  c.slide = el("input", { type: "number", value: 14, min: -64, max: 64 });
+  c.animBox = el("div", { className: "job", hidden: true }, el("p", {}, "Which parts are doors?"), c.doorList, field("Door slide (16 = 1 block)", c.slide), el("p", {}, "Which parts are wheels?"), c.wheelList);
+  anim.onchange = () => c.animBox.hidden = !anim.checked;
+  const [snd, sndRow] = tickbox("Sounds?");
+  c.snd = snd;
+  c.wheelSound = soundSlot("Wheel sound?", 48); c.cabinSound = soundSlot("Cabin sound?", 16); c.cabinSound.where.value = "inside";
+  c.openSound = soundSlot("Door open sound?", 32); c.closeSound = soundSlot("Door close sound?", 32);
+  c.sndBox = el("div", { className: "job", hidden: true }, c.wheelSound.node, c.cabinSound.node, c.openSound.node, c.closeSound.node);
+  snd.onchange = () => c.sndBox.hidden = !snd.checked;
+  const showBones = async () => {
+    c.doorList.replaceChildren(); c.wheelList.replaceChildren();
+    const from = c.model.files[0] ? c.model : cars[0].model;
+    if (!from.files[0]) return;
+    try {
+      const bones = Extra.listBones(await bytes(from, "the model", MAX_BYTES));
+      for (const [list, key] of [[c.doorList, "door"], [c.wheelList, "wheel"]]) list.replaceChildren(...bones.map(b => el("label", {}, el("input", { type: "checkbox", value: b.name, checked: b[key] }), b.name)));
+      if (bones.length === 1) c.doorList.replaceChildren(el("p", { className: "dim" }, "This model is one single part, so doors and wheels can't move on their own. Split it into named parts in Blockbench first."));
+    } catch (e) { say("trainMsg", explain(e), true); }
+  };
+  c.showBones = showBones; c.model.onchange = async () => { await showBones(); if (n === 1) for (const other of cars.slice(1)) if (!other.model.files[0]) await other.showBones(); };
+  body.append(field("Model (.json)" + (n > 1 ? ", or leave blank to use car 1's" : ""), c.model), field("Texture (.png)" + (n > 1 ? ", or leave blank" : ""), c.tex), turnRow, flipRow, animRow, c.animBox, sndRow, c.sndBox);
+  c.node.append(body);
+  return c;
+}
+let run1 = null, ownOut = null, kitOut = null;
+$("kmake").onclick = () => run("kitMsg", async () => {
+  $("ksave").hidden = true;
+  const file = $("kit").files[0], saved = !file && await baseStore(null, "kit");
+  const kit = saved || await bytes($("kit"), "the rail kit", MAX_BYTES);
+  const opt = async (k, label) => $(k + "on").checked ? await bytes($(k), label, MAX_BYTES) : null;
+  kitOut = await Extra.buildKit({ kit, name: $("kname").value, model: await opt("kmodel", "your model"), png: await opt("ktex", "your texture"), icon: await opt("kicon", "your icon"), rail2: $("krail2").checked });
+  if (file) await baseStore(file, "kit");
+  listNotes("knotes", kitOut.notes); $("ksave").hidden = false; say("kitMsg", "Ready.");
+});
+$("ksave").onclick = () => save("kitMsg", kitOut);
+autoName("omodels", "oname", ["NewTrain"]);
+$("omake").onclick = () => run("ownMsg", async () => {
+  $("osave").hidden = true;
+  const models = [...$("omodels").files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })), texs = [...$("otex").files];
+  if (!models.length || !texs.length) throw new Core.UserError("Pick at least one model and one texture.");
+  const stem = f => f.name.toLowerCase().replace(/(\.geo)?\.[a-z]+$/, ""), cars = [];
+  for (const m of models) {
+    const t = texs.length === 1 ? texs[0] : texs.find(x => stem(x) === stem(m));
+    if (!t) throw new Core.UserError("No texture with the same name as " + m.name + ".");
+    const image = new Uint8Array(await t.arrayBuffer());
+    cars.push({ model: new Uint8Array(await m.arrayBuffer()), png: image, tex: await pixels(image) });
+  }
+  const seats = Math.max(0, Math.floor(+$("oseats").value || 0));
+  ownOut = await Extra.buildOwnTrain({ name: $("oname").value, cars, seats, drive: $("odrive").checked });
+  listNotes("onotes", ownOut.notes); $("osave").hidden = false; say("ownMsg", "Ready.");
+});
+$("osave").onclick = () => save("ownMsg", ownOut);
+/* remembers the base add-on in this browser only, so it is uploaded once */
+function baseStore(file, key = "base") {
+  return new Promise(done => {
+    try {
+      const open = indexedDB.open("workshop", 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("f");
+      open.onerror = () => done(null);
+      open.onsuccess = () => {
+        const st = open.result.transaction("f", file ? "readwrite" : "readonly").objectStore("f");
+        const q = file ? st.put(file, key) : st.get(key);
+        q.onerror = () => done(null);
+        q.onsuccess = async () => done(!file && q.result ? new Uint8Array(await q.result.arrayBuffer()) : null);
+      };
+    } catch (_) { done(null); }
+  });
+}
+$("start").onclick = () => run("trainMsg", async () => {
+  $("survey").hidden = $("trainDone").hidden = true;
+  const n = Math.round(+$("ncars").value);
+  if (!(n >= 1)) throw new Core.UserError("Pick at least 1 car.");
+  const saved = !$("base").files[0] && await baseStore();
+  base = await Extra.loadBase(saved || await bytes($("base"), "a working MTC train add-on", MAX_BYTES));
+  if (!saved) await baseStore($("base").files[0]);
+  cars = []; for (let i = 1; i <= n; i++) cars.push(carForm(i));
+  $("cars").replaceChildren(...cars.map(c => c.node));
+  run1 = soundSlot("Engine sound?", 96); $("runSlot").replaceChildren(run1.node);
+  const seatCount = o => !o || typeof o !== "object" ? 0 : Object.entries(o).reduce((n, [k, v]) => n + (k === "seats" ? [].concat(v).length : seatCount(v)), 0);
+  const seats = Math.max(0, ...base.cars.map(c => seatCount(c.json)));
+  $("survey").hidden = false; say("trainMsg", "Answer the questions for each car." + (seats ? " This train has seats (up to " + seats + " per car, from the base add-on)." : ""));
+});
+$("trmake").onclick = () => run("trainMsg", async () => {
+  $("trainDone").hidden = true; trainOut = null;
+  const spec = { name: $("trname").value, cars: [], keepBase: $("keep").checked, horns: [] };
+  for (let i = 0; i < cars.length; i++) {
+    const c = cars[i];
+    if (c.same && c.same.checked) { spec.cars.push({ ...spec.cars[0] }); continue; }
+    const m = c.model.files[0] ? c.model : cars[0].model, t = c.tex.files[0] ? c.tex : cars[0].tex;
+    const car = { model: await bytes(m, `the model for car ${i + 1}`, MAX_BYTES), png: await png(t, `the texture for car ${i + 1}`), turn: c.turn.checked, flip: c.flip.checked, slide: +c.slide.value, doors: [], wheels: [] };
+    if (c.anim.checked) { car.doors = [...c.doorList.querySelectorAll("input:checked")].map(x => x.value); car.wheels = [...c.wheelList.querySelectorAll("input:checked")].map(x => x.value); }
+    if (c.snd.checked) for (const k of ["wheelSound", "cabinSound", "openSound", "closeSound"]) car[k] = await readSound(c[k], `the sound file for car ${i + 1}`);
+    spec.cars.push(car);
+  }
+  for (const f of $("horns").files) spec.horns.push({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()), distance: 128 });
+  spec.run = await readSound(run1, "the running sound");
+  trainOut = await Extra.buildTrain(base, spec, step("trainMsg"));
+  listNotes("tnotes", trainOut.notes); $("trainDone").hidden = false; say("trainMsg", "Ready.");
+});
+$("trainSave").onclick = () => save("trainMsg", trainOut);
+$("base").addEventListener("change", () => { base = null; $("survey").hidden = $("trainDone").hidden = true; });
+})();
+</script>
+</body>
+</html>
